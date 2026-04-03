@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SCT Pitch Document - Customer Material Custody Platform</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background-color: #0F172A;
+            color: #F1F5F9;
+            line-height: 1.6;
+        }
+
+        /* Color palette */
+        :root {
+            --bg: #0F172A;
+            --surface: #1E293B;
+            --surface-alt: #334155;
+            --border: #475569;
+            --accent: #3B82F6;
+            --accent-light: #60A5FA;
+            --green: #10B981;
+            --amber: #F59E0B;
+            --red: #EF4444;
+            --purple: #8B5CF6;
+            --cyan: #06B6D4;
+            --pink: #EC4899;
+            --text: #F1F5F9;
+            --text-muted: #94A3B8;
+            --text-dim: #64748B;
+        }
+
+        #root {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            display: flex;
+            width: 100%;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 240px;
+            height: 100vh;
+            background-color: var(--surface);
+            border-right: 1px solid var(--border);
+            overflow-y: auto;
+            padding: 24px 16px;
+            z-index: 100;
+        }
+
+        .sidebar-title {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+        }
+
+        .sidebar-section {
+            margin-bottom: 24px;
+        }
+
+        .sidebar-section-title {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--text-dim);
+            margin-bottom: 8px;
+            padding-left: 8px;
+        }
+
+        .sidebar-item {
+            padding: 8px 12px;
+            margin-bottom: 4px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            color: var(--text-muted);
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar-item:hover {
+            background-color: var(--surface-alt);
+            color: var(--text);
+        }
+
+        .sidebar-item.active {
+            background-color: rgba(59, 130, 246, 0.1);
+            color: var(--accent);
+            border-left-color: var(--accent);
+            font-weight: 600;
+        }
+
+        /* Main content */
+        .main-content {
+            margin-left: 240px;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .header {
+            background-color: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 24px 48px;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .back-link {
+            color: var(--accent);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: color 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .back-link:hover {
+            color: var(--accent-light);
+        }
+
+        .header-titles {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header-main-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 4px;
+        }
+
+        .header-subtitle {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .header-badges {
+            display: flex;
+            gap: 12px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-confidential {
+            background-color: rgba(239, 68, 68, 0.1);
+            color: var(--red);
+            border: 1px solid var(--red);
+        }
+
+        .badge-date {
+            background-color: rgba(59, 130, 246, 0.1);
+            color: var(--accent);
+            border: 1px solid var(--accent);
+        }
+
+        .content {
+            padding: 48px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .section {
+            margin-bottom: 80px;
+            scroll-margin-top: 100px;
+        }
+
+        .section-title {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid var(--accent);
+            display: inline-block;
+        }
+
+        .section-subtitle {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--accent-light);
+            margin-bottom: 16px;
+        }
+
+        .prose {
+            font-size: 15px;
+            line-height: 1.8;
+            color: var(--text);
+            margin-bottom: 20px;
+            max-width: 800px;
+        }
+
+        .prose-light {
+            color: var(--text-muted);
+        }
+
+        /* Hero section */
+        .hero {
+            margin-bottom: 60px;
+        }
+
+        .hero-title {
+            font-size: 48px;
+            font-weight: 800;
+            color: var(--text);
+            margin-bottom: 8px;
+            line-height: 1.2;
+        }
+
+        .hero-subtitle {
+            font-size: 20px;
+            color: var(--accent-light);
+            margin-bottom: 12px;
+            font-weight: 500;
+        }
+
+        .hero-meta {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 48px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 24px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .stat-card:hover {
+            background-color: var(--surface-alt);
+            border-color: var(--accent);
+        }
+
+        .stat-number {
+            font-size: 36px;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 12px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        /* Question cards */
+        .question-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            margin-top: 24px;
+        }
+
+        .question-card {
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 24px;
+            transition: all 0.3s;
+        }
+
+        .question-card:hover {
+            background-color: var(--surface-alt);
+            border-color: var(--accent);
+        }
+
+        .question-icon {
+            font-size: 24px;
+            margin-right: 12px;
+            color: var(--accent);
+        }
+
+        .question-text {
+            font-size: 15px;
+            line-height: 1.6;
+            color: var(--text);
+        }
+
+        /* Callout box */
+        .callout-box {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.1) 0%, rgba(59, 130, 246, 0.05) 100%);
+            border-left: 4px solid var(--purple);
+            border-radius: 6px;
+            padding: 20px;
+            margin: 32px 0;
+            border: 1px solid var(--border);
+        }
+
+        .callout-title {
+            font-weight: 700;
+            color: var(--accent-light);
+            margin-bottom: 8px;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .callout-text {
+            font-size: 14px;
+            line-height: 1.8;
+            color: var(--text-muted);
+            font-style: italic;
+        }
+
+        /* Flow/Pipeline visualization */
+        .flow-container {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 12px;
+            margin-top: 32px;
+        }
+
+        .flow-step {
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+            position: relative;
+        }
+
+        .flow-step:not(:last-child)::after {
+            content: '→';
+            position: absolute;
+            right: -20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 20px;
+            color: var(--accent);
+            font-weight: bold;
+        }
+
+        .flow-step-label {
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 8px;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .flow-step-desc {
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        /* Before/After comparison */
+        .comparison-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-top: 24px;
+        }
+
+        .comparison-column {
+            flex: 1;
+        }
+
+        .comparison-header {
+            font-weight: 700;
+            font-size: 16px;
+            padding: 16px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        .comparison-header.today {
+            background-color: rgba(239, 68, 68, 0.1);
+            color: var(--red);
+            border: 1px solid var(--red);
+        }
+
+        .comparison-header.future {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: var(--green);
+            border: 1px solid var(--green);
+        }
+
+        .comparison-items {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .comparison-item {
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 16px;
+            font-size: 13px;
+            line-height: 1.6;
+            color: var(--text-muted);
+        }
+
+        /* Value cards grid */
+        .value-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+            margin-top: 24px;
+        }
+
+        .value-card {
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 24px;
+            transition: all 0.3s;
+        }
+
+        .value-card:hover {
+            background-color: var(--surface-alt);
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .value-card-title {
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 12px;
+            font-size: 15px;
+        }
+
+        .value-card-text {
+            font-size: 13px;
+            line-height: 1.7;
+            color: var(--text-muted);
+        }
+
+        /* Technology tables as cards */
+        .tech-cards-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+            margin-top: 24px;
+        }
+
+        .tech-card {
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            transition: all 0.3s;
+        }
+
+        .tech-card:hover {
+            background-color: var(--surface-alt);
+            border-color: var(--accent);
+        }
+
+        .tech-card-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 16px;
+            padding: 16px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .tech-card-row:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .tech-card-column-header {
+            font-weight: 700;
+            color: var(--accent);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .tech-card-content {
+            font-size: 13px;
+            line-height: 1.6;
+            color: var(--text-muted);
+        }
+
+        /* Subsection styling */
+        .subsection-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--accent-light);
+            margin-top: 32px;
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .bullet-points {
+            list-style: none;
+            padding: 0;
+            margin-top: 16px;
+        }
+
+        .bullet-item {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+            font-size: 14px;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        .bullet-item::before {
+            content: '→';
+            color: var(--accent);
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .closing-text {
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--accent);
+            text-align: center;
+            margin-top: 40px;
+            padding: 32px;
+            background-color: var(--surface);
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--surface);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent);
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .sidebar {
+                width: 200px;
+            }
+
+            .main-content {
+                margin-left: 200px;
+            }
+
+            .content {
+                padding: 32px;
+                max-width: 900px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .flow-container {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .flow-step:not(:last-child)::after {
+                display: none;
+            }
+
+            .comparison-container {
+                grid-template-columns: 1fr;
+            }
+
+            .value-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .tech-card-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 160px;
+                padding: 16px 8px;
+                font-size: 12px;
+            }
+
+            .main-content {
+                margin-left: 160px;
+            }
+
+            .header {
+                padding: 16px 24px;
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .header-badges {
+                margin-top: 12px;
+            }
+
+            .content {
+                padding: 24px;
+            }
+
+            .hero-title {
+                font-size: 32px;
+            }
+
+            .section-title {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel" data-type="module">
+        const { useState, useEffect } = React;
+
+        function App() {
+            const [activeSection, setActiveSection] = useState('hero');
+
+            const sections = [
+                { id: 'hero', label: 'Hero' },
+                { id: 'problem', label: 'The Problem' },
+                { id: 'custody-gap', label: 'The Custody Gap' },
+                { id: 'inbound', label: 'The Inbound Problem' },
+                { id: 'solution', label: 'The Solution' },
+                { id: 'before-after', label: 'Before & After' },
+                { id: 'value-sct', label: 'Value for SCT' },
+                { id: 'technology', label: 'Technology Stack' },
+                { id: 'infrastructure', label: 'Infrastructure' },
+                { id: 'why-now', label: 'Why Now' },
+                { id: 'the-ask', label: 'The Ask' },
+            ];
+
+            useEffect(() => {
+                const handleScroll = () => {
+                    const scrollPos = window.scrollY + 150;
+                    let currentSection = 'hero';
+
+                    sections.forEach(section => {
+                        const element = document.getElementById(section.id);
+                        if (element && element.offsetTop <= scrollPos) {
+                            currentSection = section.id;
+                        }
+                    });
+
+                    setActiveSection(currentSection);
+                };
+
+                window.addEventListener('scroll', handleScroll);
+                return () => window.removeEventListener('scroll', handleScroll);
+            }, []);
+
+            const scrollToSection = (sectionId) => {
+                const element = document.getElementById(sectionId);
+                if (element) {
+                    element.scrollIntoView({ behavior: 'smooth' });
+                }
+            };
+
+            return (
+                <div className="app-container">
+                    {/* Sidebar Navigation */}
+                    <div className="sidebar">
+                        <div className="sidebar-title">Navigation</div>
+                        {sections.map(section => (
+                            <div
+                                key={section.id}
+                                className={`sidebar-item ${activeSection === section.id ? 'active' : ''}`}
+                                onClick={() => scrollToSection(section.id)}
+                            >
+                                {section.label}
+                            </div>
+                        ))}
+                    </div>
+
+                    {/* Main Content */}
+                    <div className="main-content">
+                        {/* Header */}
+                        <div className="header">
+                            <div className="header-left">
+                                <a href="index.html" className="back-link">← Back to Index</a>
+                                <div className="header-titles">
+                                    <div className="header-main-title">SCT Pitch Document</div>
+                                    <div className="header-subtitle">Customer Material Custody Platform</div>
+                                </div>
+                            </div>
+                            <div className="header-badges">
+                                <span className="badge badge-confidential">CONFIDENTIAL</span>
+                                <span className="badge badge-date">April 2026</span>
+                            </div>
+                        </div>
+
+                        {/* Content */}
+                        <div className="content">
+                            {/* Hero Section */}
+                            <div className="section hero" id="hero">
+                                <div className="hero-title">The Customer Material Custody Platform</div>
+                                <div className="hero-subtitle">Automated reconciliation of bulk specialty chemical receipt, processing, yield, and invoicing</div>
+                                <div className="prose prose-light">Built for toll manufacturers and the large chemical companies they serve.</div>
+                                <div className="hero-meta">
+                                    <strong>Prepared for:</strong> South Coast Terminals · Houston, TX
+                                </div>
+
+                                <div className="stats-grid">
+                                    <div className="stat-card">
+                                        <div className="stat-number">5-15%</div>
+                                        <div className="stat-label">of bulk chemical spend lost to unreconciled variance</div>
+                                    </div>
+                                    <div className="stat-card">
+                                        <div className="stat-number">$0</div>
+                                        <div className="stat-label">purpose-built software for toll manufacturer custody tracking</div>
+                                    </div>
+                                    <div className="stat-card">
+                                        <div className="stat-number">45+ days</div>
+                                        <div className="stat-label">average lag to activate contract price changes at distributors</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* The Problem */}
+                            <div className="section" id="problem">
+                                <div className="section-title">The Problem</div>
+                                <div className="prose">
+                                    Every specialty chemical company using a toll manufacturer faces the same structural blind spot: once raw material leaves their dock, they lose independent visibility into where it is, how much remains, and whether the processing invoices they receive match what actually happened inside the facility.
+                                </div>
+                                <div className="prose">
+                                    This is not a trust problem. South Coast Terminals has been ISO 9001-certified since 1993. The problem is systemic — there is simply no shared, neutral system of record that connects a chemical company's ERP purchase orders and contract terms to a toll manufacturer's tank gauges, batch records, and shipping confirmations. The gap between those two worlds is filled today with periodic manual reconciliations, PDF reports emailed on request, and phone calls to chase inventory counts.
+                                </div>
+                            </div>
+
+                            {/* The Custody Gap */}
+                            <div className="section" id="custody-gap">
+                                <div className="section-title">The Custody Gap</div>
+                                <div className="prose">
+                                    When a chemical company like Lubrizol or Afton Chemical sends a railcar of raw material to a toll facility, they need continuous answers to four questions:
+                                </div>
+
+                                <div className="question-grid">
+                                    <div className="question-card">
+                                        <div className="question-text">
+                                            <strong>How much material did the facility actually receive — and does it match the railcar weight cert?</strong>
+                                        </div>
+                                    </div>
+                                    <div className="question-card">
+                                        <div className="question-text">
+                                            <strong>How much of our material is sitting in their tanks right now, by product and by tank?</strong>
+                                        </div>
+                                    </div>
+                                    <div className="question-card">
+                                        <div className="question-text">
+                                            <strong>Did the batch yield match the contracted bill of materials, or was there unexplained loss?</strong>
+                                        </div>
+                                    </div>
+                                    <div className="question-card">
+                                        <div className="question-text">
+                                            <strong>Does the toll processing invoice match the volume processed and the contracted service rate?</strong>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="prose" style={{marginTop: '32px'}}>
+                                    None of these questions are currently answered automatically. Each one requires the toll manufacturer to pull data from their internal systems and report it to the customer on a lagged, manual basis — creating reconciliation disputes, audit overhead, and eroded trust on both sides of the relationship.
+                                </div>
+                            </div>
+
+                            {/* The Inbound Problem */}
+                            <div className="section" id="inbound">
+                                <div className="section-title">The Inbound Problem</div>
+                                <div className="section-subtitle">What SCT Faces as a Buyer</div>
+
+                                <div className="prose">
+                                    South Coast also sits on the buying side of this equation. When SCT purchases raw chemical inputs from distributors and commodity suppliers, the same reconciliation failure occurs at the receiving dock:
+                                </div>
+
+                                <ul className="bullet-points">
+                                    <li className="bullet-item">
+                                        Supplier invoices for bulk chemicals reference index pricing (e.g., ICIS, Chemical Week) that SCT's finance team rarely audits systematically against the actual delivery date rate.
+                                    </li>
+                                    <li className="bullet-item">
+                                        Volume discrepancies between the supplier's delivery ticket and SCT's tank gauge readings are caught inconsistently — some sites more rigorous than others.
+                                    </li>
+                                    <li className="bullet-item">
+                                        Concentration and specification shortfalls — receiving sodium hypochlorite at 11.8% when the contract specifies 12.5% — create value gaps that are almost never captured in invoice disputes.
+                                    </li>
+                                </ul>
+
+                                <div className="callout-box">
+                                    <div className="callout-title">The Core Pattern</div>
+                                    <div className="callout-text">
+                                        Something was contracted. Something was delivered. Something was processed. Something was invoiced. At every handoff, the numbers diverge slightly — and no one has the tools to catch the divergence automatically.
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* The Solution */}
+                            <div className="section" id="solution">
+                                <div className="section-title">The Solution</div>
+
+                                <div className="prose">
+                                    The Customer Material Custody Platform is a software layer that sits between the toll manufacturer's operational systems and the chemical company's ERP. It ingests data at every handoff point in the custody chain, reconciles it against contract terms, and surfaces variances automatically — before invoices are approved.
+                                </div>
+
+                                <div className="subsection-title">How the Reconciliation Chain Works</div>
+
+                                <div className="prose">
+                                    The platform maps six data points for every material flow through a toll facility:
+                                </div>
+
+                                <div className="flow-container">
+                                    <div className="flow-step">
+                                        <div className="flow-step-label">Contract</div>
+                                        <div className="flow-step-desc">Contracted terms, rates & bill of materials</div>
+                                    </div>
+                                    <div className="flow-step">
+                                        <div className="flow-step-label">Receipt</div>
+                                        <div className="flow-step-desc">Railcar / truck weight cert vs. tank gauge</div>
+                                    </div>
+                                    <div className="flow-step">
+                                        <div className="flow-step-label">Storage</div>
+                                        <div className="flow-step-desc">Live tank inventory by customer & product</div>
+                                    </div>
+                                    <div className="flow-step">
+                                        <div className="flow-step-label">Batch / Yield</div>
+                                        <div className="flow-step-desc">Actual yield vs. contracted BoM tolerance</div>
+                                    </div>
+                                    <div className="flow-step">
+                                        <div className="flow-step-label">Shipment</div>
+                                        <div className="flow-step-desc">Shipped quantity vs. customer order</div>
+                                    </div>
+                                    <div className="flow-step">
+                                        <div className="flow-step-label">Invoice</div>
+                                        <div className="flow-step-desc">Billed rate & volume vs. contract</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Before & After */}
+                            <div className="section" id="before-after">
+                                <div className="section-title">Before & After</div>
+                                <div className="section-subtitle">The SCT Customer Experience</div>
+
+                                <div className="comparison-container">
+                                    <div className="comparison-column">
+                                        <div className="comparison-header today">Today (Manual)</div>
+                                        <div className="comparison-items">
+                                            <div className="comparison-item">
+                                                Customer requests inventory count by phone or email
+                                            </div>
+                                            <div className="comparison-item">
+                                                Batch records emailed as PDF after production run
+                                            </div>
+                                            <div className="comparison-item">
+                                                Toll invoice arrives; customer validates manually in spreadsheet
+                                            </div>
+                                            <div className="comparison-item">
+                                                Pricing disputes resolved weeks after the fact
+                                            </div>
+                                            <div className="comparison-item">
+                                                Quarterly physical inventory reconciliation
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div className="comparison-column">
+                                        <div className="comparison-header future">With the Platform</div>
+                                        <div className="comparison-items">
+                                            <div className="comparison-item">
+                                                Customer logs in and sees live tank balances by product — no request needed
+                                            </div>
+                                            <div className="comparison-item">
+                                                Batch yield auto-reconciled against contracted BoM; variance flagged in real time
+                                            </div>
+                                            <div className="comparison-item">
+                                                Invoice auto-matched against batch records and contract rates before it reaches AP
+                                            </div>
+                                            <div className="comparison-item">
+                                                Discrepancies surfaced at delivery, not at payment
+                                            </div>
+                                            <div className="comparison-item">
+                                                Continuous, automated custody balance — auditable at any moment
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Value for SCT */}
+                            <div className="section" id="value-sct">
+                                <div className="section-title">What This Does for SCT</div>
+
+                                <div className="prose">
+                                    The platform is not primarily an audit tool for SCT's customers to catch SCT in errors. It is a commercial differentiator — something SCT can offer its large chemical company clients that competing Gulf Coast toll manufacturers cannot. The value proposition to SCT's commercial leadership is straightforward:
+                                </div>
+
+                                <div className="value-grid">
+                                    <div className="value-card">
+                                        <div className="value-card-title">Reduce Customer Service Overhead</div>
+                                        <div className="value-card-text">
+                                            Fewer ad-hoc inventory report requests, fewer disputed invoices, fewer manual reconciliation calls.
+                                        </div>
+                                    </div>
+                                    <div className="value-card">
+                                        <div className="value-card-title">Shorten the Receivables Cycle</div>
+                                        <div className="value-card-text">
+                                            Invoices that auto-validate against the customer's own contract terms get approved faster.
+                                        </div>
+                                    </div>
+                                    <div className="value-card">
+                                        <div className="value-card-title">Win and Retain Customers</div>
+                                        <div className="value-card-text">
+                                            Enterprise chemical company customers who are increasingly requiring digital transparency from their toll manufacturing partners.
+                                        </div>
+                                    </div>
+                                    <div className="value-card">
+                                        <div className="value-card-title">Create a Defensible Moat</div>
+                                        <div className="value-card-text">
+                                            ISO certification is table stakes. Real-time material custody visibility is not.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Technology Stack */}
+                            <div className="section" id="technology">
+                                <div className="section-title">Technology Stack & AI</div>
+
+                                <div className="prose">
+                                    The platform is architected in three layers: data ingestion, reconciliation intelligence, and customer-facing visibility. AI is applied at the points where document variability, yield complexity, and anomaly detection make rules-based logic insufficient.
+                                </div>
+
+                                <div className="subsection-title">1. Data Ingestion Layer</div>
+
+                                <div className="prose">
+                                    Every data source in the custody chain — railcar weight certs, tank gauge readings, batch production records, supplier invoices — arrives in a different format, from a different system, on a different cadence. The ingestion layer normalizes all of it.
+                                </div>
+
+                                <div className="tech-cards-grid">
+                                    {[
+                                        {
+                                            layer: 'Document OCR + AI Extraction',
+                                            tech: 'AWS Textract + fine-tuned LLM (Claude API)',
+                                            role: 'Parses weight certs, BOLs, CoAs, and invoices from PDF/image into structured data. The LLM handles layout variability that rules-based OCR cannot — a key requirement in chemical documentation where supplier formats differ widely.'
+                                        },
+                                        {
+                                            layer: 'Tank Gauge Integration',
+                                            tech: 'Modbus/TCP, OPC-UA, REST APIs (Endress+Hauser, Varec, Motherwell)',
+                                            role: 'Pulls real-time or periodic tank level data directly from existing on-site instrumentation. SCT already has radar level indication — no new hardware required.'
+                                        },
+                                        {
+                                            layer: 'ERP / Order Integration',
+                                            tech: 'SAP, Oracle, IFS connectors; EDI 856/810; REST webhooks',
+                                            role: 'Ingests purchase orders and contract terms from the chemical company\'s ERP. Maps to the toll manufacturer\'s batch and shipment records on a shared material reference.'
+                                        },
+                                        {
+                                            layer: 'LIMS / Batch Record Integration',
+                                            tech: 'API or structured export from Accelrys, LabVantage, or flat-file ELN',
+                                            role: 'Pulls batch production records including actual input quantities and measured output yield for every production run.'
+                                        },
+                                        {
+                                            layer: 'Pricing Index Feeds',
+                                            tech: 'ICIS, Chemical Week, OPIS (for petrochemical feedstocks)',
+                                            role: 'Daily ingestion of published commodity price benchmarks used to validate index-linked contract pricing on supplier invoices.'
+                                        }
+                                    ].map((item, idx) => (
+                                        <div key={idx} className="tech-card">
+                                            <div className="tech-card-row">
+                                                <div>
+                                                    <div className="tech-card-column-header">Layer</div>
+                                                    <div className="tech-card-content">{item.layer}</div>
+                                                </div>
+                                                <div>
+                                                    <div className="tech-card-column-header">Technology</div>
+                                                    <div className="tech-card-content">{item.tech}</div>
+                                                </div>
+                                                <div>
+                                                    <div className="tech-card-column-header">Role</div>
+                                                    <div className="tech-card-content">{item.role}</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+
+                                <div className="subsection-title">2. Reconciliation Intelligence Layer</div>
+
+                                <div className="prose">
+                                    The core engine that compares every data point against every other data point at each custody handoff. This is where the platform earns its value.
+                                </div>
+
+                                <div className="tech-cards-grid">
+                                    {[
+                                        {
+                                            layer: 'Tolerance-Based Matching Engine',
+                                            tech: 'Configurable rules engine (Python, PostgreSQL)',
+                                            role: 'Compares received vs. ordered vs. invoiced quantities with configurable tolerance thresholds per material and contract. Auto-approves within tolerance; flags for review above it.'
+                                        },
+                                        {
+                                            layer: 'Yield Reconciliation Model',
+                                            tech: 'Product-specific configuration + ML drift detection',
+                                            role: 'Yield parameters (expected output per unit input by product) are configured by SCT\'s technical team during onboarding — not generated by AI. AI monitors for yield drift over time, flagging when actual yield on a product trends outside historical norms.'
+                                        },
+                                        {
+                                            layer: 'Contract Pricing Engine',
+                                            tech: 'Rules engine with index feed integration',
+                                            role: 'Calculates the should-cost price for every delivery based on contract terms (fixed, index-linked, tiered) and the applicable benchmark on the delivery date. Compares to invoiced price and surfaces the delta.'
+                                        },
+                                        {
+                                            layer: 'Anomaly Detection',
+                                            tech: 'Isolation Forest / statistical Z-score models',
+                                            role: 'Flags statistically unusual patterns across deliveries, batch yields, or consumption rates — catching systematic short-delivery or yield manipulation that tolerance-based rules alone would miss.'
+                                        },
+                                        {
+                                            layer: 'Duplicate & Completeness Checks',
+                                            tech: 'Deterministic rules engine',
+                                            role: 'Catches duplicate invoices, invoices without matching delivery records, and missing documentation (e.g., no CoA attached to a delivery requiring specification validation).'
+                                        }
+                                    ].map((item, idx) => (
+                                        <div key={idx} className="tech-card">
+                                            <div className="tech-card-row">
+                                                <div>
+                                                    <div className="tech-card-column-header">Layer</div>
+                                                    <div className="tech-card-content">{item.layer}</div>
+                                                </div>
+                                                <div>
+                                                    <div className="tech-card-column-header">Technology</div>
+                                                    <div className="tech-card-content">{item.tech}</div>
+                                                </div>
+                                                <div>
+                                                    <div className="tech-card-column-header">Role</div>
+                                                    <div className="tech-card-content">{item.role}</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+
+                                <div className="subsection-title">3. AI at the Key Inflection Points</div>
+
+                                <div className="prose">
+                                    AI is not applied uniformly across the platform. It is used surgically at the three points where rule-based logic breaks down:
+                                </div>
+
+                                <div className="subsection-title" style={{fontSize: '16px', marginTop: '24px'}}>Document Intelligence — The Input Problem</div>
+
+                                <div className="prose">
+                                    The biggest practical challenge in this segment is not reconciliation logic — it is getting clean, structured data out of the paper-and-PDF document chain that governs bulk chemical custody. Weight certificates, Certificates of Analysis, bills of lading, and batch production records all carry the same information in dozens of different supplier-specific layouts.
+                                </div>
+
+                                <div className="callout-box">
+                                    <div className="callout-title">How AI Solves It</div>
+                                    <div className="callout-text">
+                                        A fine-tuned large language model (built on Claude or GPT-4) is trained on a library of real chemical custody documents. It extracts structured fields (material, quantity, unit of measure, concentration, date, supplier reference) from arbitrary document layouts with >95% accuracy — handling handwritten annotations, table variations, and non-standard layouts that rules-based OCR cannot.
+                                    </div>
+                                </div>
+
+                                <div className="subsection-title" style={{fontSize: '16px', marginTop: '24px'}}>Yield Modeling — The Chemistry Problem</div>
+
+                                <div className="prose">
+                                    As discussed, the platform does not attempt to model chemistry from first principles. SCT's technical team provides yield parameters (expected output per unit input, acceptable loss range, by-product spec) during product onboarding. What AI adds is ongoing monitoring:
+                                </div>
+
+                                <ul className="bullet-points">
+                                    <li className="bullet-item">
+                                        <strong>Drift detection:</strong> if a product's actual yield begins trending below the historical norm across multiple batch runs, the model flags it for investigation before it becomes a significant loss.
+                                    </li>
+                                    <li className="bullet-item">
+                                        <strong>Benchmarking:</strong> across anonymized platform data from multiple facilities, the model can surface whether a given yield parameter is consistent with industry norms for that chemistry class.
+                                    </li>
+                                    <li className="bullet-item">
+                                        <strong>Root cause suggestions:</strong> when yield variance is flagged, the model correlates it against input material supplier, batch temperature, or operator — suggesting investigation paths rather than just raising an alert.
+                                    </li>
+                                </ul>
+
+                                <div className="subsection-title" style={{fontSize: '16px', marginTop: '24px'}}>Contract Intelligence — The Language Problem</div>
+
+                                <div className="prose">
+                                    Chemical supply contracts are long, complex, and written in inconsistent language. Price escalation clauses, concentration-linked pricing, and volume tier structures are buried in legal text that no rules engine can parse reliably. An LLM-based contract ingestion module reads contract documents and extracts structured pricing logic, flagging ambiguous clauses for human review. This eliminates the manual contract onboarding bottleneck that makes competing reconciliation tools impractical at scale.
+                                </div>
+                            </div>
+
+                            {/* Infrastructure */}
+                            <div className="section" id="infrastructure">
+                                <div className="section-title">Infrastructure & Deployment</div>
+
+                                <div className="tech-cards-grid">
+                                    {[
+                                        {
+                                            layer: 'Cloud Platform',
+                                            tech: 'AWS (primary) or Azure',
+                                            role: 'Multi-tenant SaaS. Customer data is fully isolated. SCT\'s tank data visible only to SCT and their explicitly authorized customers.'
+                                        },
+                                        {
+                                            layer: 'Data Residency',
+                                            tech: 'Configurable by customer',
+                                            role: 'Chemical company customers with data sovereignty requirements can elect region-specific data storage.'
+                                        },
+                                        {
+                                            layer: 'Security',
+                                            tech: 'SOC 2 Type II roadmap; TLS 1.3; AES-256 at rest',
+                                            role: 'Required for enterprise chemical company buyers. ISO 9001 alignment with SCT\'s existing quality framework.'
+                                        },
+                                        {
+                                            layer: 'Integration Runtime',
+                                            tech: 'Python-based ETL with Airflow orchestration',
+                                            role: 'Handles scheduled pulls, real-time webhooks, and file-drop ingestion for legacy supplier formats.'
+                                        },
+                                        {
+                                            layer: 'Frontend',
+                                            tech: 'React SaaS portal; role-based access (SCT ops, SCT finance, customer procurement)',
+                                            role: 'SCT sees everything. Chemical company customers see only their own material. Configurable per-relationship.'
+                                        }
+                                    ].map((item, idx) => (
+                                        <div key={idx} className="tech-card">
+                                            <div className="tech-card-row">
+                                                <div>
+                                                    <div className="tech-card-column-header">Layer</div>
+                                                    <div className="tech-card-content">{item.layer}</div>
+                                                </div>
+                                                <div>
+                                                    <div className="tech-card-column-header">Technology</div>
+                                                    <div className="tech-card-content">{item.tech}</div>
+                                                </div>
+                                                <div>
+                                                    <div className="tech-card-column-header">Role</div>
+                                                    <div className="tech-card-content">{item.role}</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
+                            {/* Why Now */}
+                            <div className="section" id="why-now">
+                                <div className="section-title">Why Now — and Why Start Here</div>
+
+                                <div className="subsection-title">The Gulf Coast Concentration Advantage</div>
+
+                                <div className="prose">
+                                    The Houston Ship Channel chemical corridor is the most concentrated cluster of toll chemical manufacturing and bulk terminal activity in North America. SOCMA and ILTA — both organizations SCT actively participates in — provide direct access to the procurement and operations leaders at peer facilities. The first 10 design partner and customer conversations happen within a 30-mile radius.
+                                </div>
+
+                                <div className="subsection-title">SCT as the Design Partner</div>
+
+                                <div className="prose">
+                                    South Coast Terminals is the ideal design partner for Phase 1 of this platform — not merely as a customer, but as a co-author. The reasoning is concrete:
+                                </div>
+
+                                <ul className="bullet-points">
+                                    <li className="bullet-item">
+                                        SCT already has radar level instrumentation, on-site scales, and dedicated piping and meters per product — the physical data infrastructure the platform requires is in place.
+                                    </li>
+                                    <li className="bullet-item">
+                                        SCT's ISO 9001 quality system means batch records, sample retention, and traceability documentation already exist in structured form — dramatically reducing ingestion complexity.
+                                    </li>
+                                    <li className="bullet-item">
+                                        SCT's customer base — large specialty chemical companies on the Gulf Coast — is precisely the target buyer population for the platform's chemical company-facing product.
+                                    </li>
+                                    <li className="bullet-item">
+                                        SCT's SOCMA membership and 60-year reputation in the Houston market provides the credibility bridge needed to open conversations with peer toll manufacturers.
+                                    </li>
+                                </ul>
+
+                                <div className="callout-box">
+                                    <div className="callout-title">The Proposed Engagement</div>
+                                    <div className="callout-text">
+                                        A no-cost pilot covering SCT's terminalling and transloading operations — the simplest custody transfer flows with no yield complexity. We instrument one customer relationship end-to-end: their material arrives, we track it through storage to shipment, and auto-validate the toll service invoice against contract. SCT gets a working proof of concept to show their customer. We get real operational data and a reference story.
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* The Ask */}
+                            <div className="section" id="the-ask">
+                                <div className="section-title">The Ask</div>
+
+                                <div className="prose">
+                                    We are seeking a 60-minute working session with SCT's operations and commercial leadership to map two things: first, which existing customer relationship has the most active reconciliation overhead today; and second, which of SCT's inbound supplier contracts generates the most invoice dispute volume. Those two answers define the pilot scope.
+                                </div>
+
+                                <div className="prose">
+                                    No budget commitment. No IT project. A structured conversation and a 90-day pilot with measurable outcomes.
+                                </div>
+
+                                <div className="closing-text">
+                                    Reconcile every delivery. Validate every invoice. Track every unit.
+                                </div>
+
+                                <div style={{textAlign: 'center', marginTop: '32px', color: 'var(--text-dim)', fontSize: '12px'}}>
+                                    Confidential — prepared for South Coast Terminals · April 2026
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(React.createElement(App));
+    </script>
+</body>
+</html>
