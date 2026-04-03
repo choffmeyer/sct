@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Requirements Document - Customer Material Custody Platform</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+            background: #0F172A;
+            color: #F1F5F9;
+        }
+
+        #root {
+            min-height: 100vh;
+        }
+
+        .app {
+            background: #0F172A;
+            min-height: 100vh;
+            color: #F1F5F9;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1E293B 0%, #0F172A 100%);
+            border-bottom: 2px solid #475569;
+            padding: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .header-left {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .header-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #F1F5F9;
+            margin-bottom: 0.25rem;
+        }
+
+        .header-subtitle {
+            font-size: 1rem;
+            color: #94A3B8;
+            margin-bottom: 0.75rem;
+        }
+
+        .header-badges {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            padding: 0.375rem 0.75rem;
+            border-radius: 0.375rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            background: #334155;
+            color: #F1F5F9;
+            border: 1px solid #475569;
+        }
+
+        .badge-version {
+            background: #3B82F6;
+            color: #FFF;
+            border: 1px solid #60A5FA;
+        }
+
+        .badge-date {
+            background: #334155;
+            color: #F1F5F9;
+            border: 1px solid #475569;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: #1E293B;
+            color: #60A5FA;
+            text-decoration: none;
+            border-radius: 0.375rem;
+            border: 1px solid #3B82F6;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .back-link:hover {
+            background: #3B82F6;
+            color: #FFF;
+        }
+
+        .content-wrapper {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .stat-card {
+            background: #1E293B;
+            border: 1px solid #475569;
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #60A5FA;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: #94A3B8;
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-button {
+            padding: 0.5rem 1rem;
+            background: #1E293B;
+            color: #F1F5F9;
+            border: 1px solid #475569;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .filter-button:hover {
+            background: #334155;
+            border-color: #64748B;
+        }
+
+        .filter-button.active {
+            background: #3B82F6;
+            border-color: #60A5FA;
+            color: #FFF;
+        }
+
+        .tab-navigation {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid #475569;
+            flex-wrap: wrap;
+        }
+
+        .tab-button {
+            padding: 0.75rem 1.5rem;
+            background: transparent;
+            color: #94A3B8;
+            border: none;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+            margin-bottom: -2px;
+        }
+
+        .tab-button:hover {
+            color: #F1F5F9;
+        }
+
+        .tab-button.active {
+            color: #60A5FA;
+            border-bottom-color: #3B82F6;
+        }
+
+        .sub-tab-navigation {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            padding-left: 1rem;
+            border-left: 3px solid #3B82F6;
+        }
+
+        .sub-tab-button {
+            padding: 0.5rem 1rem;
+            background: #1E293B;
+            color: #94A3B8;
+            border: 1px solid #475569;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.875rem;
+            transition: all 0.2s;
+        }
+
+        .sub-tab-button:hover {
+            background: #334155;
+            border-color: #64748B;
+            color: #F1F5F9;
+        }
+
+        .sub-tab-button.active {
+            background: #3B82F6;
+            border-color: #60A5FA;
+            color: #FFF;
+        }
+
+        .requirements-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(500px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .requirements-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .requirement-card {
+            background: #1E293B;
+            border: 1px solid #475569;
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            transition: all 0.2s;
+        }
+
+        .requirement-card:hover {
+            border-color: #64748B;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+        }
+
+        .card-header {
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+            align-items: flex-start;
+            flex-wrap: wrap;
+        }
+
+        .req-id {
+            background: #334155;
+            color: #F1F5F9;
+            padding: 0.375rem 0.75rem;
+            border-radius: 0.375rem;
+            font-weight: 700;
+            font-size: 0.875rem;
+            white-space: nowrap;
+        }
+
+        .priority-badge {
+            padding: 0.375rem 0.75rem;
+            border-radius: 0.375rem;
+            font-weight: 700;
+            font-size: 0.875rem;
+            white-space: nowrap;
+            color: #FFF;
+        }
+
+        .priority-p1 {
+            background: #10B981;
+            border: 1px solid #6EE7B7;
+        }
+
+        .priority-p2 {
+            background: #F59E0B;
+            border: 1px solid #FBBF24;
+        }
+
+        .priority-p3 {
+            background: #8B5CF6;
+            border: 1px solid #C4B5FD;
+        }
+
+        .req-text {
+            color: #F1F5F9;
+            margin-bottom: 1rem;
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+
+        .expand-button {
+            background: #334155;
+            color: #60A5FA;
+            border: 1px solid #475569;
+            padding: 0.5rem 1rem;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            width: 100%;
+            justify-content: space-between;
+        }
+
+        .expand-button:hover {
+            background: #475569;
+            border-color: #64748B;
+        }
+
+        .criteria-section {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #475569;
+        }
+
+        .criteria-title {
+            color: #94A3B8;
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+        }
+
+        .criteria-text {
+            color: #CBD5E1;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            background: #0F172A;
+            padding: 0.75rem;
+            border-radius: 0.375rem;
+            border-left: 3px solid #3B82F6;
+        }
+
+        .non-functional-sections {
+            display: grid;
+            gap: 2rem;
+        }
+
+        .nfr-section {
+            background: #1E293B;
+            border: 1px solid #475569;
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+        }
+
+        .nfr-section-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #60A5FA;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .integration-card {
+            background: #1E293B;
+            border: 1px solid #475569;
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .constraint-item {
+            background: #1E293B;
+            border-left: 4px solid #F59E0B;
+            border-radius: 0.375rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .constraint-number {
+            color: #F59E0B;
+            font-weight: 700;
+            margin-right: 0.5rem;
+        }
+
+        .assumption-item {
+            background: #1E293B;
+            border-left: 4px solid #3B82F6;
+            border-radius: 0.375rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .assumption-number {
+            color: #3B82F6;
+            font-weight: 700;
+            margin-right: 0.5rem;
+        }
+
+        .traceability-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 2rem;
+            background: #1E293B;
+            border-radius: 0.5rem;
+            overflow: hidden;
+            border: 1px solid #475569;
+        }
+
+        .traceability-table th {
+            background: #334155;
+            color: #F1F5F9;
+            padding: 1rem;
+            text-align: left;
+            font-weight: 700;
+            border-bottom: 2px solid #475569;
+        }
+
+        .traceability-table td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid #475569;
+            color: #E2E8F0;
+        }
+
+        .traceability-table tr:hover {
+            background: #0F172A;
+        }
+
+        .phase-badge-small {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #FFF;
+        }
+
+        .phase-p1-small {
+            background: #10B981;
+        }
+
+        .phase-p2-small {
+            background: #F59E0B;
+        }
+
+        .phase-p3-small {
+            background: #8B5CF6;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #94A3B8;
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .tabs-section {
+            margin-bottom: 2rem;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        const COLORS = {
+            bg: "#0F172A",
+            surface: "#1E293B",
+            surfaceAlt: "#334155",
+            border: "#475569",
+            accent: "#3B82F6",
+            accentLight: "#60A5FA",
+            green: "#10B981",
+            amber: "#F59E0B",
+            red: "#EF4444",
+            purple: "#8B5CF6",
+            cyan: "#06B6D4",
+            pink: "#EC4899",
+            text: "#F1F5F9",
+            textMuted: "#94A3B8",
+            textDim: "#64748B"
+        };
+
+        const allRequirements = {
+            functional: {
+                "Contract Management": [
+                    {
+                        id: "FR-C01",
+                        priority: "P1",
+                        text: "The system shall allow SCT staff to create and manage customer contracts with effective dates, expiry dates, and service terms.",
+                        criteria: "Contracts can be created, edited, and deactivated. Only one active contract per customer-material combination at a time."
+                    },
+                    {
+                        id: "FR-C02",
+                        priority: "P1",
+                        text: "The system shall store structured pricing terms for each contract, supporting fixed-rate, per-unit, and tiered pricing models.",
+                        criteria: "Pricing model stored as structured data. The reconciliation engine can evaluate invoiced rates against the stored model."
+                    },
+                    {
+                        id: "FR-C03",
+                        priority: "P1",
+                        text: "The system shall store configurable tolerance thresholds per contract for receipt variance, volume matching, and yield.",
+                        criteria: "Tolerances are editable by SCT ops staff. Default values are provided but overridable per contract."
+                    },
+                    {
+                        id: "FR-C04",
+                        priority: "P1",
+                        text: "The system shall store the contracted bill of materials (BoM) specifying expected input-to-output yield ratios per product.",
+                        criteria: "BoM data is structured and available to the yield reconciliation engine."
+                    },
+                    {
+                        id: "FR-C05",
+                        priority: "P2",
+                        text: "The system shall support index-linked pricing models that reference external commodity price benchmarks (ICIS, OPIS) with configurable formulas.",
+                        criteria: "Index-linked contracts calculate the should-cost price based on the published index value for the delivery date."
+                    },
+                    {
+                        id: "FR-C06",
+                        priority: "P2",
+                        text: "The system shall use AI (Claude API) to extract structured pricing terms, tolerances, and BoM data from uploaded contract PDFs, with extracted data flagged for human review before activation.",
+                        criteria: "Contract PDF uploaded → structured data extracted → SCT staff reviews and confirms or edits → contract activated. Extraction covers pricing model, tolerance ranges, material references, and effective dates."
+                    },
+                    {
+                        id: "FR-C07",
+                        priority: "P2",
+                        text: "The system shall support concentration-linked pricing where the invoiced price varies based on delivered material concentration.",
+                        criteria: "Pricing formula references concentration from the Certificate of Analysis. System computes the adjusted rate."
+                    }
+                ],
+                "Receipt": [
+                    {
+                        id: "FR-R01",
+                        priority: "P1",
+                        text: "The system shall record inbound material receipts, capturing material type, customer, quantity (from weight certificate), carrier, vehicle ID, and timestamp.",
+                        criteria: "Receipt record created with all required fields. Associated with the correct customer and material."
+                    },
+                    {
+                        id: "FR-R02",
+                        priority: "P1",
+                        text: "The system shall accept weight certificate documents (PDF or image) via upload, email ingestion, or S3 file drop.",
+                        criteria: "Documents received through any of the three channels are stored in S3 and linked to the receipt record."
+                    },
+                    {
+                        id: "FR-R03",
+                        priority: "P1",
+                        text: "The system shall use AI (Claude API) to extract structured fields from weight certificate documents, including material name, gross/tare/net weight, carrier, date, and supplier reference.",
+                        criteria: "Extraction runs automatically on document upload. Extracted fields populate the receipt record. Confidence scores are surfaced. Low-confidence extractions are flagged for manual review."
+                    },
+                    {
+                        id: "FR-R04",
+                        priority: "P1",
+                        text: "The system shall capture tank gauge readings at the time of receipt to establish an independent measurement of received quantity.",
+                        criteria: "Tank gauge reading recorded with timestamp. Source gauge identified."
+                    },
+                    {
+                        id: "FR-R05",
+                        priority: "P1",
+                        text: "The system shall automatically compare the weight certificate quantity against the tank gauge quantity and evaluate the variance against the contract's configured tolerance.",
+                        criteria: "Reconciliation result written: PASS if within tolerance, FLAG if above tolerance, FAIL if above a critical threshold. Variance amount and percentage recorded."
+                    },
+                    {
+                        id: "FR-R06",
+                        priority: "P2",
+                        text: "The system shall accept Certificates of Analysis (CoA) for inbound materials and extract concentration, purity, and specification data.",
+                        criteria: "CoA parsed. Concentration and spec values stored against the receipt. Available for concentration validation rules."
+                    }
+                ],
+                "Storage": [
+                    {
+                        id: "FR-S01",
+                        priority: "P1",
+                        text: "The system shall poll tank gauge instrumentation on a configurable schedule (default: every 5 minutes) and record tank level readings.",
+                        criteria: "Readings stored with tank ID, timestamp, level, and calculated volume. Polling frequency configurable per tank."
+                    },
+                    {
+                        id: "FR-S02",
+                        priority: "P1",
+                        text: "The system shall calculate and display a live custody balance per customer per material, representing the quantity of each customer's material currently held at SCT.",
+                        criteria: "Dashboard shows current balance. Balance updated on receipt, batch, and shipment events. Running total is auditable."
+                    },
+                    {
+                        id: "FR-S03",
+                        priority: "P1",
+                        text: "The system shall support multiple tank gauge protocols including Modbus/TCP, OPC-UA, and REST APIs for common instrumentation vendors (Endress+Hauser, Varec, Motherwell).",
+                        criteria: "At least one protocol operational in pilot. Additional protocols added as needed for specific equipment."
+                    },
+                    {
+                        id: "FR-S04",
+                        priority: "P1",
+                        text: "The system shall flag unexpected inventory drops that do not correspond to a recorded batch or shipment event.",
+                        criteria: "Alert generated when a tank level decreases by more than a configurable threshold without an associated custody event."
+                    }
+                ],
+                "Batch/Yield": [
+                    {
+                        id: "FR-B01",
+                        priority: "P2",
+                        text: "The system shall record batch production records including input materials and quantities, output material and quantity, batch conditions (temperature, operator), and timestamp.",
+                        criteria: "Batch record created with all fields. Linked to the correct customer and contract."
+                    },
+                    {
+                        id: "FR-B02",
+                        priority: "P2",
+                        text: "The system shall accept batch data via LIMS API integration or manual entry through the portal.",
+                        criteria: "Both input methods produce the same structured batch record. Manual entry has validation rules."
+                    },
+                    {
+                        id: "FR-B03",
+                        priority: "P2",
+                        text: "The system shall calculate actual yield (output quantity / input quantity) and compare it against the contracted BoM expected yield, evaluating variance against the configured tolerance.",
+                        criteria: "Yield variance percentage calculated and stored. Reconciliation result written: PASS, FLAG, or FAIL."
+                    },
+                    {
+                        id: "FR-B04",
+                        priority: "P2",
+                        text: "The system shall display yield variance breakdowns showing the expected vs. actual quantities, variance amount, and variance percentage for each batch.",
+                        criteria: "Yield data visible on the batch detail view and in the customer portal for authorized users."
+                    },
+                    {
+                        id: "FR-B05",
+                        priority: "P3",
+                        text: "The system shall monitor yield trends over time per product and flag when actual yield drifts below the historical norm across multiple consecutive batches.",
+                        criteria: "Drift detection runs on a nightly schedule. Alert generated when a product's rolling average yield falls below a configurable threshold (e.g., 2 standard deviations below the mean)."
+                    }
+                ],
+                "Shipment": [
+                    {
+                        id: "FR-SH01",
+                        priority: "P1",
+                        text: "The system shall record outbound shipments including material, customer, shipped quantity, carrier, BOL number, destination, and timestamp.",
+                        criteria: "Shipment record created with all fields. Custody balance adjusted downward by shipped quantity."
+                    },
+                    {
+                        id: "FR-SH02",
+                        priority: "P1",
+                        text: "The system shall accept Bill of Lading (BOL) documents and use AI (Claude API) to extract shipment details.",
+                        criteria: "BOL uploaded → structured fields extracted → shipment record populated. Flagged for review if confidence is low."
+                    },
+                    {
+                        id: "FR-SH03",
+                        priority: "P1",
+                        text: "The system shall compare shipped quantity against the customer's order quantity and flag discrepancies.",
+                        criteria: "Reconciliation result written if shipped quantity deviates from ordered quantity beyond tolerance."
+                    }
+                ],
+                "Invoice": [
+                    {
+                        id: "FR-I01",
+                        priority: "P1",
+                        text: "The system shall accept toll processing invoices (from SCT's billing system or manual entry) and validate the invoiced rate against the contract rate.",
+                        criteria: "Invoiced rate compared to contract rate. Exact match required. Any delta flagged with the specific amount."
+                    },
+                    {
+                        id: "FR-I02",
+                        priority: "P1",
+                        text: "The system shall validate the invoiced volume against the sum of batch production and/or shipment records for the billing period.",
+                        criteria: "Invoiced volume compared to recorded volumes. Variance evaluated against tolerance."
+                    },
+                    {
+                        id: "FR-I03",
+                        priority: "P1",
+                        text: "The system shall detect duplicate invoices by comparing invoice reference number, vendor, amount, and date against historical records.",
+                        criteria: "Duplicate flagged and blocked from approval. Alert sent to SCT finance."
+                    },
+                    {
+                        id: "FR-I04",
+                        priority: "P1",
+                        text: "The system shall provide an invoice validation queue where SCT finance staff can review flagged invoices, see the specific reconciliation failures, and approve or reject.",
+                        criteria: "Queue displays all flagged invoices with reconciliation details. Approve/reject actions recorded with user and timestamp."
+                    },
+                    {
+                        id: "FR-I05",
+                        priority: "P2",
+                        text: "The system shall validate index-linked invoice pricing by computing the should-cost price using the published commodity index value on the delivery date and the contract's pricing formula.",
+                        criteria: "Should-cost calculated. Delta between should-cost and invoiced price displayed. FLAG or FAIL based on tolerance."
+                    },
+                    {
+                        id: "FR-I06",
+                        priority: "P1",
+                        text: "The system shall block invoices with FAIL-status reconciliation results from being approved until the failure is resolved or overridden with a documented reason.",
+                        criteria: "FAIL-status invoices cannot be approved without an override. Override requires a resolution note. Override logged in the audit trail."
+                    },
+                    {
+                        id: "FR-I07",
+                        priority: "P3",
+                        text: "The system shall support inbound supplier invoice reconciliation, validating supplier invoices for raw materials purchased by SCT against delivery records, contract terms, and pricing indexes.",
+                        criteria: "Same reconciliation logic applied to SCT's own supplier invoices. Supplier invoice queue separate from toll customer queue."
+                    }
+                ],
+                "Document Processing": [
+                    {
+                        id: "FR-D01",
+                        priority: "P1",
+                        text: "The system shall accept documents via three channels: manual upload through the portal, email attachment ingestion, and S3 file drop.",
+                        criteria: "All three channels operational. Documents stored in S3 with metadata (source channel, timestamp, uploader)."
+                    },
+                    {
+                        id: "FR-D02",
+                        priority: "P1",
+                        text: "The system shall automatically classify incoming documents by type (weight certificate, BOL, CoA, invoice, contract) and route them to the appropriate processing pipeline.",
+                        criteria: "Classification accuracy target: >90%. Misclassified documents routed to a manual review queue."
+                    },
+                    {
+                        id: "FR-D03",
+                        priority: "P1",
+                        text: "The system shall use AI (Claude API) to extract structured data from documents, handling variability in supplier-specific layouts, handwritten annotations, and non-standard table formats.",
+                        criteria: "Extraction accuracy target: >95% on key fields (quantity, material, date, reference number). Confidence scores attached to each extracted field."
+                    },
+                    {
+                        id: "FR-D04",
+                        priority: "P1",
+                        text: "The system shall provide a document review interface where users can see the original document alongside the extracted data and correct any errors.",
+                        criteria: "Side-by-side view. Edit capability on extracted fields. Corrections saved and used to improve future extraction accuracy."
+                    },
+                    {
+                        id: "FR-D05",
+                        priority: "P1",
+                        text: "The system shall enforce completeness requirements, holding custody events in PENDING status until all required documents are attached (e.g., a receipt requires a weight certificate).",
+                        criteria: "Configurable required-document rules per event type. PENDING events visible in the portal with clear indication of what's missing."
+                    }
+                ],
+                "Customer Portal": [
+                    {
+                        id: "FR-P01",
+                        priority: "P1",
+                        text: "The system shall provide a web-based portal accessible to SCT staff and authorized chemical company customer users.",
+                        criteria: "Portal loads in modern browsers (Chrome, Edge, Safari). Responsive for desktop use."
+                    },
+                    {
+                        id: "FR-P02",
+                        priority: "P1",
+                        text: "The system shall enforce role-based access: SCT Operations (full read/write), SCT Finance (invoices and reconciliation), Customer users (read-only, own data only).",
+                        criteria: "Customer users cannot see other customers' data. SCT Finance cannot modify operational data. Access rules enforced at the API layer."
+                    },
+                    {
+                        id: "FR-P03",
+                        priority: "P1",
+                        text: "The portal shall display a dashboard showing live tank balances by customer and material, with no manual request required.",
+                        criteria: "Dashboard loads current balances automatically. Refresh interval configurable (default: 5 minutes)."
+                    },
+                    {
+                        id: "FR-P04",
+                        priority: "P1",
+                        text: "The portal shall display receipt history with weight certificate details, tank gauge readings, and reconciliation results.",
+                        criteria: "Receipt list filterable by date range, material, and reconciliation status. Detail view shows all associated data and documents."
+                    },
+                    {
+                        id: "FR-P05",
+                        priority: "P1",
+                        text: "The portal shall display an invoice validation queue with reconciliation details and approve/reject actions for authorized users.",
+                        criteria: "Queue shows flagged invoices with clear variance explanations. Approve/reject buttons for SCT Finance role."
+                    },
+                    {
+                        id: "FR-P06",
+                        priority: "P2",
+                        text: "The portal shall display batch history with yield data, variance analysis, and trend visualization.",
+                        criteria: "Batch list with yield percentage column. Detail view shows input/output breakdown. Trend chart shows yield over time per product."
+                    },
+                    {
+                        id: "FR-P07",
+                        priority: "P2",
+                        text: "The portal shall display contract details including pricing terms, tolerances, and BoM, with the ability for SCT staff to edit.",
+                        criteria: "Contract viewer shows structured terms. Edit form for SCT ops. Change history tracked."
+                    },
+                    {
+                        id: "FR-P08",
+                        priority: "P3",
+                        text: "The portal shall provide management dashboards showing variance trends, savings captured, reconciliation KPIs, and dispute resolution metrics.",
+                        criteria: "Dashboard with configurable date ranges. Export to CSV or PDF."
+                    }
+                ],
+                "Notifications": [
+                    {
+                        id: "FR-N01",
+                        priority: "P1",
+                        text: "The system shall send email notifications when a reconciliation result is flagged (FLAG or FAIL), identifying the event, the rule that failed, and the variance.",
+                        criteria: "Email sent within 5 minutes of the flag. Recipients configurable per rule type (ops vs. finance vs. customer)."
+                    },
+                    {
+                        id: "FR-N02",
+                        priority: "P1",
+                        text: "The system shall send email notifications for completeness holds (missing required documents).",
+                        criteria: "Email identifies the event and the specific missing document(s). Sent to the responsible party."
+                    },
+                    {
+                        id: "FR-N03",
+                        priority: "P2",
+                        text: "The system shall support configurable notification preferences per user (immediate vs. daily digest).",
+                        criteria: "Users can toggle between real-time and digest modes in portal settings."
+                    },
+                    {
+                        id: "FR-N04",
+                        priority: "P3",
+                        text: "The system shall send escalation notifications when a flagged reconciliation result remains unresolved beyond a configurable time threshold.",
+                        criteria: "Escalation timer configurable per rule. Escalation email goes to a broader distribution than the initial alert."
+                    }
+                ]
+            },
+            nonFunctional: [
+                {
+                    category: "Performance",
+                    requirements: [
+                        {
+                            id: "NFR-PE01",
+                            priority: "P1",
+                            text: "Portal pages shall load within 3 seconds under normal operating conditions.",
+                            criteria: "Measured at the 95th percentile. Tested with realistic data volumes."
+                        },
+                        {
+                            id: "NFR-PE02",
+                            priority: "P1",
+                            text: "Tank gauge polling shall execute within the configured interval without drift or missed readings.",
+                            criteria: "No more than 1% missed readings per day under normal network conditions."
+                        },
+                        {
+                            id: "NFR-PE03",
+                            priority: "P1",
+                            text: "Document AI extraction shall complete within 30 seconds per document.",
+                            criteria: "Measured from upload to structured data available. Excludes queue wait time."
+                        },
+                        {
+                            id: "NFR-PE04",
+                            priority: "P1",
+                            text: "Reconciliation rules shall evaluate within 5 seconds of a custody event being created.",
+                            criteria: "Measured from event creation to reconciliation result written."
+                        },
+                        {
+                            id: "NFR-PE05",
+                            priority: "P2",
+                            text: "The system shall support up to 500 custody events per day without performance degradation.",
+                            criteria: "Load tested at 2x expected volume (1,000 events/day) with no degradation."
+                        }
+                    ]
+                },
+                {
+                    category: "Availability & Reliability",
+                    requirements: [
+                        {
+                            id: "NFR-AV01",
+                            priority: "P1",
+                            text: "The system shall target 99.5% uptime during business hours (6 AM – 8 PM CT, Monday–Friday).",
+                            criteria: "Measured monthly. Excludes planned maintenance windows communicated 48 hours in advance."
+                        },
+                        {
+                            id: "NFR-AV02",
+                            priority: "P1",
+                            text: "The system shall use Multi-AZ database deployment with automated failover.",
+                            criteria: "RDS Multi-AZ configured. Failover tested during staging. Recovery time under 5 minutes."
+                        },
+                        {
+                            id: "NFR-AV03",
+                            priority: "P1",
+                            text: "Failed custody events (ingestion or reconciliation failures) shall be captured in a dead-letter queue for investigation and replay.",
+                            criteria: "No events silently dropped. Failed events visible in an admin interface with error details. Replay capability available."
+                        },
+                        {
+                            id: "NFR-AV04",
+                            priority: "P1",
+                            text: "Database backups shall run daily with a minimum 14-day retention period.",
+                            criteria: "Automated RDS backups verified. Point-in-time recovery tested in staging."
+                        },
+                        {
+                            id: "NFR-AV05",
+                            priority: "P1",
+                            text: "Document storage (S3) shall have versioning enabled to prevent accidental deletion or overwrite.",
+                            criteria: "S3 versioning confirmed active. Deleted documents recoverable."
+                        }
+                    ]
+                },
+                {
+                    category: "Security",
+                    requirements: [
+                        {
+                            id: "NFR-SE01",
+                            priority: "P1",
+                            text: "All data in transit shall be encrypted using TLS 1.3.",
+                            criteria: "Enforced on all API endpoints and portal traffic. HTTP requests redirected to HTTPS."
+                        },
+                        {
+                            id: "NFR-SE02",
+                            priority: "P1",
+                            text: "All data at rest shall be encrypted using AES-256 (RDS encryption, S3 server-side encryption).",
+                            criteria: "Encryption enabled on all storage resources. Verified in infrastructure configuration."
+                        },
+                        {
+                            id: "NFR-SE03",
+                            priority: "P1",
+                            text: "User authentication shall support SSO (SAML 2.0 or OIDC) for SCT staff and email/password with optional MFA for customer portal users.",
+                            criteria: "SSO integration tested with SCT's identity provider. MFA enrollment flow functional."
+                        },
+                        {
+                            id: "NFR-SE04",
+                            priority: "P1",
+                            text: "API access shall be authenticated and authorized, with customer users restricted to their own data at the query level.",
+                            criteria: "No API endpoint returns data for a customer other than the authenticated user's customer. Verified by automated tests."
+                        },
+                        {
+                            id: "NFR-SE05",
+                            priority: "P1",
+                            text: "The system shall maintain an immutable, append-only audit log recording all data modifications, user actions, and reconciliation decisions.",
+                            criteria: "Audit log queryable by user, date range, and action type. Log entries cannot be edited or deleted."
+                        },
+                        {
+                            id: "NFR-SE06",
+                            priority: "P2",
+                            text: "The system shall be designed to support a SOC 2 Type II audit within 12 months of production launch.",
+                            criteria: "Security controls documented. Evidence collection processes in place. No blocking gaps identified in a readiness assessment."
+                        }
+                    ]
+                },
+                {
+                    category: "Data Integrity",
+                    requirements: [
+                        {
+                            id: "NFR-DI01",
+                            priority: "P1",
+                            text: "All reconciliation results shall be immutable once written. Resolutions and overrides are recorded as separate entries, not modifications.",
+                            criteria: "Original reconciliation result preserved. Resolution note and user recorded alongside, not overwriting."
+                        },
+                        {
+                            id: "NFR-DI02",
+                            priority: "P1",
+                            text: "Custody balances shall be derivable from the complete event history — no balance can exist without a traceable chain of receipts, batches, and shipments.",
+                            criteria: "Balance recalculation from event history matches the stored running balance. Verified by automated integrity check."
+                        },
+                        {
+                            id: "NFR-DI03",
+                            priority: "P1",
+                            text: "All uploaded documents shall be stored with a content hash to detect tampering or corruption.",
+                            criteria: "SHA-256 hash stored at upload time. Hash verification available on demand."
+                        }
+                    ]
+                },
+                {
+                    category: "Usability",
+                    requirements: [
+                        {
+                            id: "NFR-US01",
+                            priority: "P1",
+                            text: "The portal shall be usable without training for basic tasks (viewing tank balances, reviewing receipts, checking invoice status).",
+                            criteria: "Tested with a representative SCT operations user. Core tasks completed without instruction."
+                        },
+                        {
+                            id: "NFR-US02",
+                            priority: "P1",
+                            text: "Reconciliation results shall display in plain language (not codes), clearly stating what was compared, what the expected value was, what the actual value was, and whether it passed.",
+                            criteria: "Non-technical users can understand the reconciliation outcome without referring to documentation."
+                        }
+                    ]
+                }
+            ],
+            integration: [
+                {
+                    id: "IR-01",
+                    priority: "P1",
+                    text: "The system shall integrate with on-site tank gauge instrumentation via Modbus/TCP or REST API.",
+                    criteria: "Live readings flowing from at least one gauge type in the pilot facility."
+                },
+                {
+                    id: "IR-02",
+                    priority: "P1",
+                    text: "The system shall integrate with Claude API (Anthropic) for document intelligence and contract extraction.",
+                    criteria: "API calls functional. Extraction results returned within SLA. Fallback to manual entry if API is unavailable."
+                },
+                {
+                    id: "IR-03",
+                    priority: "P2",
+                    text: "The system shall integrate with SCT's ERP system to synchronize purchase orders, contract data, and invoicing records.",
+                    criteria: "Bi-directional or one-way sync (direction determined during implementation). Scheduled sync with configurable frequency."
+                },
+                {
+                    id: "IR-04",
+                    priority: "P2",
+                    text: "The system shall integrate with LIMS or batch record systems to ingest production data.",
+                    criteria: "API or structured file export from SCT's batch recording system. Batch records flowing into the platform automatically."
+                },
+                {
+                    id: "IR-05",
+                    priority: "P2",
+                    text: "The system shall ingest daily commodity price data from ICIS, OPIS, or Chemical Week via API or data file.",
+                    criteria: "Daily pricing data available by end-of-day. Historical prices stored for audit purposes."
+                },
+                {
+                    id: "IR-06",
+                    priority: "P1",
+                    text: "The system shall send notification emails via AWS SES or equivalent email delivery service.",
+                    criteria: "Emails delivered reliably. Bounce and complaint handling configured."
+                }
+            ]
+        };
+
+        function App() {
+            const [activeTab, setActiveTab] = useState("functional");
+            const [activeSubTab, setActiveSubTab] = useState("Contract Management");
+            const [phaseFilter, setPhaseFilter] = useState("All");
+            const [expandedReqs, setExpandedReqs] = useState(new Set());
+
+            const toggleExpanded = (reqId) => {
+                const newSet = new Set(expandedReqs);
+                if (newSet.has(reqId)) {
+                    newSet.delete(reqId);
+                } else {
+                    newSet.add(reqId);
+                }
+                setExpandedReqs(newSet);
+            };
+
+            const getPriorityColor = (priority) => {
+                switch(priority) {
+                    case "P1": return COLORS.green;
+                    case "P2": return COLORS.amber;
+                    case "P3": return COLORS.purple;
+                    default: return COLORS.accent;
+                }
+            };
+
+            const getPriorityBorder = (priority) => {
+                switch(priority) {
+                    case "P1": return "1px solid #6EE7B7";
+                    case "P2": return "1px solid #FBBF24";
+                    case "P3": return "1px solid #C4B5FD";
+                    default: return `1px solid ${COLORS.accentLight}`;
+                }
+            };
+
+            const filterRequirements = (reqs) => {
+                if (phaseFilter === "All") return reqs;
+                return reqs.filter(req => req.priority === phaseFilter);
+            };
+
+            const getAllRequirements = () => {
+                const all = [];
+                Object.values(allRequirements.functional).forEach(area => {
+                    all.push(...area);
+                });
+                allRequirements.nonFunctional.forEach(section => {
+                    all.push(...section.requirements);
+                });
+                all.push(...allRequirements.integration);
+                return all;
+            };
+
+            const getTotalCount = () => getAllRequirements().length;
+            const getP1Count = () => getAllRequirements().filter(r => r.priority === "P1").length;
+            const getP2Count = () => getAllRequirements().filter(r => r.priority === "P2").length;
+            const getP3Count = () => getAllRequirements().filter(r => r.priority === "P3").length;
+
+            const RequirementCard = ({ req }) => {
+                const isExpanded = expandedReqs.has(req.id);
+
+                return (
+                    <div className="requirement-card">
+                        <div className="card-header">
+                            <div className="req-id">{req.id}</div>
+                            <div
+                                className="priority-badge"
+                                style={{
+                                    background: getPriorityColor(req.priority),
+                                    border: getPriorityBorder(req.priority)
+                                }}
+                            >
+                                {req.priority}
+                            </div>
+                        </div>
+                        <p className="req-text">{req.text}</p>
+                        <button
+                            className="expand-button"
+                            onClick={() => toggleExpanded(req.id)}
+                        >
+                            {isExpanded ? "Hide Criteria" : "Show Criteria"}
+                            <span>{isExpanded ? "−" : "+"}</span>
+                        </button>
+                        {isExpanded && (
+                            <div className="criteria-section">
+                                <div className="criteria-title">Acceptance Criteria</div>
+                                <div className="criteria-text">{req.criteria}</div>
+                            </div>
+                        )}
+                    </div>
+                );
+            };
+
+            return (
+                <div className="app">
+                    <div className="header">
+                        <div className="header-left">
+                            <div className="header-title">Requirements Document</div>
+                            <div className="header-subtitle">Customer Material Custody Platform</div>
+                            <div className="header-badges">
+                                <div className="badge badge-version">v1.0</div>
+                                <div className="badge badge-date">April 3, 2026</div>
+                            </div>
+                        </div>
+                        <a href="index.html" className="back-link">← Back to Index</a>
+                    </div>
+
+                    <div className="content-wrapper">
+                        <div className="stats-bar">
+                            <div className="stat-card">
+                                <div className="stat-value">{getTotalCount()}</div>
+                                <div className="stat-label">Total Requirements</div>
+                            </div>
+                            <div className="stat-card">
+                                <div className="stat-value" style={{ color: COLORS.green }}>{getP1Count()}</div>
+                                <div className="stat-label">P1 (Pilot)</div>
+                            </div>
+                            <div className="stat-card">
+                                <div className="stat-value" style={{ color: COLORS.amber }}>{getP2Count()}</div>
+                                <div className="stat-label">P2 (Core)</div>
+                            </div>
+                            <div className="stat-card">
+                                <div className="stat-value" style={{ color: COLORS.purple }}>{getP3Count()}</div>
+                                <div className="stat-label">P3 (Expansion)</div>
+                            </div>
+                        </div>
+
+                        <div className="filter-bar">
+                            <button
+                                className={`filter-button ${phaseFilter === "All" ? "active" : ""}`}
+                                onClick={() => setPhaseFilter("All")}
+                            >
+                                All Phases
+                            </button>
+                            <button
+                                className={`filter-button ${phaseFilter === "P1" ? "active" : ""}`}
+                                onClick={() => setPhaseFilter("P1")}
+                            >
+                                P1 - Pilot
+                            </button>
+                            <button
+                                className={`filter-button ${phaseFilter === "P2" ? "active" : ""}`}
+                                onClick={() => setPhaseFilter("P2")}
+                            >
+                                P2 - Core
+                            </button>
+                            <button
+                                className={`filter-button ${phaseFilter === "P3" ? "active" : ""}`}
+                                onClick={() => setPhaseFilter("P3")}
+                            >
+                                P3 - Expansion
+                            </button>
+                        </div>
+
+                        <div className="tabs-section">
+                            <div className="tab-navigation">
+                                <button
+                                    className={`tab-button ${activeTab === "functional" ? "active" : ""}`}
+                                    onClick={() => {
+                                        setActiveTab("functional");
+                                        setActiveSubTab("Contract Management");
+                                    }}
+                                >
+                                    Functional
+                                </button>
+                                <button
+                                    className={`tab-button ${activeTab === "nonFunctional" ? "active" : ""}`}
+                                    onClick={() => setActiveTab("nonFunctional")}
+                                >
+                                    Non-Functional
+                                </button>
+                                <button
+                                    className={`tab-button ${activeTab === "integration" ? "active" : ""}`}
+                                    onClick={() => setActiveTab("integration")}
+                                >
+                                    Integration
+                                </button>
+                                <button
+                                    className={`tab-button ${activeTab === "constraints" ? "active" : ""}`}
+                                    onClick={() => setActiveTab("constraints")}
+                                >
+                                    Constraints
+                                </button>
+                                <button
+                                    className={`tab-button ${activeTab === "traceability" ? "active" : ""}`}
+                                    onClick={() => setActiveTab("traceability")}
+                                >
+                                    Traceability
+                                </button>
+                            </div>
+
+                            {activeTab === "functional" && (
+                                <>
+                                    <div className="sub-tab-navigation">
+                                        {Object.keys(allRequirements.functional).map(area => (
+                                            <button
+                                                key={area}
+                                                className={`sub-tab-button ${activeSubTab === area ? "active" : ""}`}
+                                                onClick={() => setActiveSubTab(area)}
+                                            >
+                                                {area}
+                                            </button>
+                                        ))}
+                                    </div>
+
+                                    <div className="requirements-grid">
+                                        {filterRequirements(allRequirements.functional[activeSubTab]).map(req => (
+                                            <RequirementCard key={req.id} req={req} />
+                                        ))}
+                                    </div>
+
+                                    {filterRequirements(allRequirements.functional[activeSubTab]).length === 0 && (
+                                        <div className="empty-state">
+                                            <div className="empty-state-icon">◯</div>
+                                            <p>No requirements found for this phase.</p>
+                                        </div>
+                                    )}
+                                </>
+                            )}
+
+                            {activeTab === "nonFunctional" && (
+                                <div className="non-functional-sections">
+                                    {allRequirements.nonFunctional.map(section => (
+                                        <div key={section.category}>
+                                            <div className="nfr-section-title">{section.category}</div>
+                                            <div className="requirements-grid">
+                                                {filterRequirements(section.requirements).map(req => (
+                                                    <RequirementCard key={req.id} req={req} />
+                                                ))}
+                                            </div>
+                                            {filterRequirements(section.requirements).length === 0 && (
+                                                <div className="empty-state">
+                                                    <p>No requirements found for this phase.</p>
+                                                </div>
+                                            )}
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+
+                            {activeTab === "integration" && (
+                                <div>
+                                    <div className="requirements-grid">
+                                        {filterRequirements(allRequirements.integration).map(req => (
+                                            <RequirementCard key={req.id} req={req} />
+                                        ))}
+                                    </div>
+                                    {filterRequirements(allRequirements.integration).length === 0 && (
+                                        <div className="empty-state">
+                                            <p>No requirements found for this phase.</p>
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+
+                            {activeTab === "constraints" && (
+                                <div style={{ marginBottom: "2rem" }}>
+                                    <h2 style={{ fontSize: "1.5rem", marginBottom: "1.5rem", color: COLORS.accentLight }}>Constraints</h2>
+                                    <div style={{ marginBottom: "2rem" }}>
+                                        <div className="constraint-item">
+                                            <div><span className="constraint-number">1.</span><strong>Single-tenant deployment.</strong> The platform is built for SCT only. Multi-tenancy is not a requirement and should not influence architectural decisions.</div>
+                                        </div>
+                                        <div className="constraint-item">
+                                            <div><span className="constraint-number">2.</span><strong>SCT's existing instrumentation is sufficient.</strong> Radar level gauges, on-site scales, and dedicated piping are already in place. No new hardware is required for the pilot.</div>
+                                        </div>
+                                        <div className="constraint-item">
+                                            <div><span className="constraint-number">3.</span><strong>No real-time financial transactions.</strong> The platform validates invoices; it does not generate, send, or pay them. Invoice approval/rejection is a workflow action, not a financial transaction.</div>
+                                        </div>
+                                        <div className="constraint-item">
+                                            <div><span className="constraint-number">4.</span><strong>AI is enhancement, not foundation.</strong> All reconciliation logic must function with manually entered data if AI extraction is unavailable. AI improves speed and accuracy but is not a single point of failure.</div>
+                                        </div>
+                                    </div>
+
+                                    <h2 style={{ fontSize: "1.5rem", marginBottom: "1.5rem", color: COLORS.accentLight }}>Assumptions</h2>
+                                    <div>
+                                        <div className="assumption-item">
+                                            <div><span className="assumption-number">1.</span>SCT's ISO 9001 quality system means batch records, sample retention, and traceability documentation already exist in structured or semi-structured form.</div>
+                                        </div>
+                                        <div className="assumption-item">
+                                            <div><span className="assumption-number">2.</span>At least one chemical company customer will participate in the pilot and provide access to their contract terms and order data.</div>
+                                        </div>
+                                        <div className="assumption-item">
+                                            <div><span className="assumption-number">3.</span>SCT's IT team can provide network access to tank gauge instrumentation for the platform to poll.</div>
+                                        </div>
+                                        <div className="assumption-item">
+                                            <div><span className="assumption-number">4.</span>The pilot facility has reliable internet connectivity for cloud-based operation.</div>
+                                        </div>
+                                        <div className="assumption-item">
+                                            <div><span className="assumption-number">5.</span>SCT staff will be available for contract onboarding (entering or reviewing extracted contract terms) during the pilot phase.</div>
+                                        </div>
+                                    </div>
+
+                                    <div style={{ marginTop: "2rem" }}>
+                                        <h3 style={{ fontSize: "1.25rem", marginBottom: "1rem", color: COLORS.amber }}>Out of Scope</h3>
+                                        <p style={{ color: COLORS.textMuted, lineHeight: "1.6", marginBottom: "1rem" }}>
+                                            The following are explicitly excluded from all three phases:
+                                        </p>
+                                        <ul style={{ marginLeft: "2rem", color: COLORS.textMuted, lineHeight: "1.8" }}>
+                                            <li>Multi-tenant architecture or onboarding of other toll manufacturers</li>
+                                            <li>Mobile application (portal is web-only)</li>
+                                            <li>Invoice generation or payment processing</li>
+                                            <li>ERP replacement (the platform complements, not replaces, SCT's existing systems)</li>
+                                            <li>Regulatory submission or FDA compliance documentation</li>
+                                            <li>Real-time financial trading or hedging based on pricing data</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            )}
+
+                            {activeTab === "traceability" && (
+                                <div>
+                                    <p style={{ color: COLORS.textMuted, marginBottom: "1.5rem" }}>
+                                        Traceability matrix mapping custody chain stages to functional requirements and reconciliation rules:
+                                    </p>
+                                    <table className="traceability-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Custody Chain Stage</th>
+                                                <th>Functional Requirements</th>
+                                                <th>Reconciliation Rules</th>
+                                                <th>Phase</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td><strong>Contract</strong></td>
+                                                <td>FR-C01 through FR-C07</td>
+                                                <td>—</td>
+                                                <td><span className="phase-badge-small phase-p1-small">P1</span> <span className="phase-badge-small phase-p2-small">P2</span></td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Receipt</strong></td>
+                                                <td>FR-R01 through FR-R06</td>
+                                                <td>Receipt variance (FR-R05), Concentration (FR-R06)</td>
+                                                <td><span className="phase-badge-small phase-p1-small">P1</span> <span className="phase-badge-small phase-p2-small">P2</span></td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Storage</strong></td>
+                                                <td>FR-S01 through FR-S04</td>
+                                                <td>Unexpected drop alert (FR-S04)</td>
+                                                <td><span className="phase-badge-small phase-p1-small">P1</span></td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Batch / Yield</strong></td>
+                                                <td>FR-B01 through FR-B05</td>
+                                                <td>Yield variance (FR-B03), Drift detection (FR-B05)</td>
+                                                <td><span className="phase-badge-small phase-p2-small">P2</span> <span className="phase-badge-small phase-p3-small">P3</span></td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Shipment</strong></td>
+                                                <td>FR-SH01 through FR-SH03</td>
+                                                <td>Order quantity match (FR-SH03)</td>
+                                                <td><span className="phase-badge-small phase-p1-small">P1</span></td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Invoice</strong></td>
+                                                <td>FR-I01 through FR-I07</td>
+                                                <td>Rate, volume, duplicate, index, supplier (FR-I01–I07)</td>
+                                                <td><span className="phase-badge-small phase-p1-small">P1</span> <span className="phase-badge-small phase-p2-small">P2</span> <span className="phase-badge-small phase-p3-small">P3</span></td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Cross-cutting</strong></td>
+                                                <td>FR-D01–D05, FR-P01–P08, FR-N01–N04</td>
+                                                <td>Completeness check (FR-D05)</td>
+                                                <td><span className="phase-badge-small phase-p1-small">P1</span> <span className="phase-badge-small phase-p2-small">P2</span> <span className="phase-badge-small phase-p3-small">P3</span></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(React.createElement(App));
+    </script>
+</body>
+</html>

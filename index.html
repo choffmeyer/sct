@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SCT Customer Material Custody Platform - Project Documentation Hub</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #0F172A 0%, #1a2744 100%);
+            color: #F1F5F9;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 60px;
+            animation: slideDown 0.8s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header-title {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            background: linear-gradient(135deg, #60A5FA 0%, #06B6D4 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -1px;
+        }
+
+        .header-subtitle {
+            font-size: 1.3rem;
+            color: #94A3B8;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .header-tagline {
+            font-size: 0.95rem;
+            color: #64748B;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+
+        .badge-container {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+
+        .badge-version {
+            background: rgba(59, 130, 246, 0.2);
+            border: 1px solid #3B82F6;
+            color: #60A5FA;
+        }
+
+        .badge-date {
+            background: rgba(16, 185, 129, 0.2);
+            border: 1px solid #10B981;
+            color: #10B981;
+        }
+
+        /* Diagram Container */
+        .diagram-container {
+            background: rgba(30, 41, 59, 0.6);
+            border: 1px solid #475569;
+            border-radius: 20px;
+            padding: 60px 40px;
+            margin-bottom: 60px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .diagram {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0;
+        }
+
+        /* Flow Row */
+        .flow-row {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0;
+            margin-bottom: 0;
+            width: 100%;
+            position: relative;
+        }
+
+        .flow-row.vertical {
+            flex-direction: column;
+        }
+
+        .flow-row.split {
+            flex-direction: row;
+            gap: 60px;
+        }
+
+        /* Node */
+        .diagram-node {
+            position: relative;
+            z-index: 2;
+        }
+
+        .node-card {
+            background: rgba(51, 65, 85, 0.8);
+            border: 2px solid;
+            border-radius: 12px;
+            padding: 24px 32px;
+            min-width: 260px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .node-card:hover {
+            transform: translateY(-8px) scale(1.05);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .node-card.color-blue {
+            border-color: #3B82F6;
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.15) 0%, rgba(96, 165, 250, 0.05) 100%);
+        }
+
+        .node-card.color-blue:hover {
+            box-shadow: 0 0 40px rgba(59, 130, 246, 0.6), 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .node-card.color-green {
+            border-color: #10B981;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(16, 185, 129, 0.05) 100%);
+        }
+
+        .node-card.color-green:hover {
+            box-shadow: 0 0 40px rgba(16, 185, 129, 0.6), 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .node-card.color-purple {
+            border-color: #8B5CF6;
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.15) 0%, rgba(139, 92, 246, 0.05) 100%);
+        }
+
+        .node-card.color-purple:hover {
+            box-shadow: 0 0 40px rgba(139, 92, 246, 0.6), 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .node-card.color-amber {
+            border-color: #F59E0B;
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.15) 0%, rgba(245, 158, 11, 0.05) 100%);
+        }
+
+        .node-card.color-amber:hover {
+            box-shadow: 0 0 40px rgba(245, 158, 11, 0.6), 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .node-card.color-source {
+            border-color: #06B6D4;
+            background: linear-gradient(135deg, rgba(6, 182, 212, 0.15) 0%, rgba(6, 182, 212, 0.05) 100%);
+        }
+
+        .node-card.color-source:hover {
+            box-shadow: 0 0 40px rgba(6, 182, 212, 0.6), 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .node-label {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            letter-spacing: -0.5px;
+        }
+
+        .node-stats {
+            font-size: 0.85rem;
+            color: #94A3B8;
+            line-height: 1.6;
+        }
+
+        /* Connecting Arrow */
+        .arrow-container {
+            position: relative;
+            flex: 0 0 auto;
+        }
+
+        .arrow-vertical {
+            width: 3px;
+            height: 50px;
+            background: linear-gradient(180deg, #475569 0%, transparent 100%);
+            position: relative;
+            margin: 0;
+        }
+
+        .arrow-vertical::after {
+            content: '';
+            position: absolute;
+            bottom: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 12px;
+            height: 12px;
+            background: #475569;
+            clip-path: polygon(50% 100%, 0 0, 100% 0);
+        }
+
+        .arrow-vertical.glow {
+            background: linear-gradient(180deg, #3B82F6 0%, transparent 100%);
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.5);
+            animation: pulseGlow 2s ease-in-out infinite;
+        }
+
+        .arrow-vertical.glow::after {
+            background: #3B82F6;
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.8);
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% {
+                box-shadow: 0 0 15px rgba(59, 130, 246, 0.5);
+            }
+            50% {
+                box-shadow: 0 0 25px rgba(59, 130, 246, 0.8);
+            }
+        }
+
+        /* Navigation Cards */
+        .nav-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin-bottom: 60px;
+        }
+
+        .nav-card {
+            background: rgba(30, 41, 59, 0.8);
+            border: 2px solid #475569;
+            border-radius: 16px;
+            padding: 32px 24px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            text-decoration: none;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-card:hover {
+            transform: translateY(-12px);
+            border-color: #64748B;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .nav-card.accent-blue {
+            border-left: 4px solid #3B82F6;
+        }
+
+        .nav-card.accent-blue:hover {
+            box-shadow: 0 0 30px rgba(59, 130, 246, 0.3), 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .nav-card.accent-green {
+            border-left: 4px solid #10B981;
+        }
+
+        .nav-card.accent-green:hover {
+            box-shadow: 0 0 30px rgba(16, 185, 129, 0.3), 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .nav-card.accent-purple {
+            border-left: 4px solid #8B5CF6;
+        }
+
+        .nav-card.accent-purple:hover {
+            box-shadow: 0 0 30px rgba(139, 92, 246, 0.3), 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .nav-card.accent-amber {
+            border-left: 4px solid #F59E0B;
+        }
+
+        .nav-card.accent-amber:hover {
+            box-shadow: 0 0 30px rgba(245, 158, 11, 0.3), 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .nav-card-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-card-description {
+            font-size: 0.95rem;
+            color: #94A3B8;
+            line-height: 1.6;
+            flex: 1;
+        }
+
+        .nav-card-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #60A5FA;
+            text-decoration: none;
+            margin-top: auto;
+        }
+
+        .nav-card.accent-green .nav-card-link {
+            color: #10B981;
+        }
+
+        .nav-card.accent-purple .nav-card-link {
+            color: #8B5CF6;
+        }
+
+        .nav-card.accent-amber .nav-card-link {
+            color: #F59E0B;
+        }
+
+        .nav-card-link::after {
+            content: '→';
+            transition: transform 0.3s ease;
+        }
+
+        .nav-card:hover .nav-card-link::after {
+            transform: translateX(4px);
+        }
+
+        /* Stats Bar */
+        .stats-bar {
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid #475569;
+            border-radius: 12px;
+            padding: 24px;
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 24px;
+            margin-bottom: 60px;
+            backdrop-filter: blur(10px);
+        }
+
+        .stat-item {
+            text-align: center;
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #60A5FA 0%, #06B6D4 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: #94A3B8;
+            margin-top: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 40px 0;
+            border-top: 1px solid #475569;
+            color: #64748B;
+            font-size: 0.9rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-title {
+                font-size: 2.2rem;
+            }
+
+            .diagram-container {
+                padding: 40px 24px;
+            }
+
+            .node-card {
+                min-width: 220px;
+                padding: 20px 24px;
+            }
+
+            .nav-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .flow-row.split {
+                flex-direction: column;
+                gap: 40px;
+            }
+
+            .stats-bar {
+                flex-direction: column;
+            }
+        }
+
+        /* Link styling */
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel" data-type="module">
+        const { useState } = React;
+
+        function DiagramNode({ label, stats, color, href }) {
+            const [hovering, setHovering] = useState(false);
+
+            const handleClick = () => {
+                if (href) {
+                    window.location.href = href;
+                }
+            };
+
+            return (
+                <div className="diagram-node">
+                    <div
+                        className={`node-card color-${color}`}
+                        onMouseEnter={() => setHovering(true)}
+                        onMouseLeave={() => setHovering(false)}
+                        onClick={handleClick}
+                    >
+                        <div className="node-label">{label}</div>
+                        <div className="node-stats">{stats}</div>
+                    </div>
+                </div>
+            );
+        }
+
+        function Arrow({ glow = false }) {
+            return (
+                <div className="arrow-container">
+                    <div className={`arrow-vertical ${glow ? 'glow' : ''}`}></div>
+                </div>
+            );
+        }
+
+        function App() {
+            return (
+                <div className="container">
+                    {/* Header */}
+                    <div className="header">
+                        <h1 className="header-title">Customer Material Custody Platform</h1>
+                        <p className="header-subtitle">South Coast Terminals</p>
+                        <p className="header-tagline">Project Documentation Hub</p>
+                        <div className="badge-container">
+                            <div className="badge badge-version">v2.0</div>
+                            <div className="badge badge-date">April 2026</div>
+                        </div>
+                    </div>
+
+                    {/* Diagram */}
+                    <div className="diagram-container">
+                        <div className="diagram">
+                            {/* Row 1: Source */}
+                            <div className="flow-row vertical">
+                                <DiagramNode
+                                    label="SCT Pitch Document"
+                                    stats="Project foundation &amp; vision"
+                                    color="source"
+                                />
+                                <Arrow glow={true} />
+                            </div>
+
+                            {/* Row 2: High-Level Design */}
+                            <div className="flow-row vertical">
+                                <DiagramNode
+                                    label="High-Level Design"
+                                    stats="6 tabs, 7 architecture layers"
+                                    color="blue"
+                                    href="high-level-design-v2.html"
+                                />
+                                <Arrow glow={true} />
+                            </div>
+
+                            {/* Row 3: Requirements */}
+                            <div className="flow-row vertical">
+                                <DiagramNode
+                                    label="Requirements"
+                                    stats="47 functional + 14 non-functional"
+                                    color="green"
+                                    href="requirements.html"
+                                />
+                                <Arrow glow={true} />
+                            </div>
+
+                            {/* Row 4: Split - Backlog & Breakdown */}
+                            <div className="flow-row split">
+                                <DiagramNode
+                                    label="Product Backlog"
+                                    stats="81 stories, 15 epics"
+                                    color="purple"
+                                    href="backlog.html"
+                                />
+                                <DiagramNode
+                                    label="Task Breakdown"
+                                    stats="133 tasks, 6 sprints"
+                                    color="amber"
+                                    href="tasks.html"
+                                />
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Navigation Cards */}
+                    <div className="nav-cards">
+                        <a href="high-level-design-v2.html" className="nav-card accent-blue">
+                            <div className="nav-card-title">High-Level Design v2</div>
+                            <div className="nav-card-description">
+                                Simplified single-tenant architecture for SCT. Six interactive tabs covering system context, data model, custody chain, reconciliation engine, infrastructure, and phased rollout.
+                            </div>
+                            <div className="nav-card-link">View Design</div>
+                        </a>
+
+                        <a href="requirements.html" className="nav-card accent-green">
+                            <div className="nav-card-title">Requirements Document</div>
+                            <div className="nav-card-description">
+                                47 functional and 14 non-functional requirements organized across 9 areas: contracts, receipts, storage, batch/yield, shipments, invoices, documents, portal, and notifications.
+                            </div>
+                            <div className="nav-card-link">View Requirements</div>
+                        </a>
+
+                        <a href="backlog.html" className="nav-card accent-purple">
+                            <div className="nav-card-title">Product Backlog</div>
+                            <div className="nav-card-description">
+                                15 epics and 81 user stories with t-shirt size estimates across three delivery phases. Includes dependency map and sprint sizing guide.
+                            </div>
+                            <div className="nav-card-link">View Backlog</div>
+                        </a>
+
+                        <a href="tasks.html" className="nav-card accent-amber">
+                            <div className="nav-card-title">Task Breakdown</div>
+                            <div className="nav-card-description">
+                                133 engineering tasks organized into 6 two-week sprints. Includes critical path analysis, team allocation, and task dependencies.
+                            </div>
+                            <div className="nav-card-link">View Tasks</div>
+                        </a>
+                    </div>
+
+                    {/* Stats Bar */}
+                    <div className="stats-bar">
+                        <div className="stat-item">
+                            <div className="stat-value">81</div>
+                            <div className="stat-label">User Stories</div>
+                        </div>
+                        <div className="stat-item">
+                            <div className="stat-value">133</div>
+                            <div className="stat-label">Engineering Tasks</div>
+                        </div>
+                        <div className="stat-item">
+                            <div className="stat-value">6</div>
+                            <div className="stat-label">Sprints</div>
+                        </div>
+                        <div className="stat-item">
+                            <div className="stat-value">12</div>
+                            <div className="stat-label">Weeks</div>
+                        </div>
+                        <div className="stat-item">
+                            <div className="stat-value">3</div>
+                            <div className="stat-label">Delivery Phases</div>
+                        </div>
+                    </div>
+
+                    {/* Footer */}
+                    <div className="footer">
+                        <p>Confidential — South Coast Terminals · April 2026</p>
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(React.createElement(App));
+    </script>
+</body>
+</html>

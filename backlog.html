@@ -1,0 +1,1612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Backlog - Customer Material Custody Platform</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #0F172A;
+            color: #F1F5F9;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0;
+        }
+
+        header {
+            background: #1E293B;
+            border-bottom: 2px solid #475569;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+
+        .header-content h1 {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .header-content p {
+            color: #94A3B8;
+            font-size: 14px;
+        }
+
+        .header-nav {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .back-link {
+            padding: 8px 12px;
+            background: #334155;
+            color: #F1F5F9;
+            text-decoration: none;
+            border-radius: 4px;
+            font-size: 13px;
+            border: 1px solid #475569;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .back-link:hover {
+            background: #475569;
+            border-color: #64748B;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-right: 8px;
+        }
+
+        .badge-phase {
+            background: #334155;
+            color: #F1F5F9;
+        }
+
+        .badge-count {
+            background: #3B82F6;
+            color: #F1F5F9;
+        }
+
+        .badge-info {
+            background: #1E293B;
+            color: #60A5FA;
+            border: 1px solid #3B82F6;
+        }
+
+        .stats-bar {
+            display: flex;
+            gap: 16px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+
+        .stat-value {
+            font-weight: 700;
+            font-size: 16px;
+            color: #60A5FA;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+            padding: 0 24px;
+            border-bottom: 2px solid #334155;
+            overflow-x: auto;
+            margin-bottom: 24px;
+        }
+
+        .tab {
+            padding: 12px 16px;
+            background: none;
+            border: none;
+            color: #94A3B8;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .tab:hover {
+            color: #F1F5F9;
+        }
+
+        .tab.active {
+            color: #60A5FA;
+            border-bottom-color: #3B82F6;
+        }
+
+        .content {
+            padding: 0 24px 24px;
+        }
+
+        .filters {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #94A3B8;
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .filter-btn {
+            padding: 6px 12px;
+            background: #334155;
+            border: 1px solid #475569;
+            color: #94A3B8;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .filter-btn:hover {
+            background: #475569;
+            color: #F1F5F9;
+        }
+
+        .filter-btn.active {
+            background: #3B82F6;
+            border-color: #3B82F6;
+            color: #F1F5F9;
+        }
+
+        .epic-accordion {
+            margin-bottom: 16px;
+            border: 1px solid #475569;
+            border-radius: 6px;
+            overflow: hidden;
+            background: #1E293B;
+        }
+
+        .epic-header {
+            padding: 16px;
+            background: #1E293B;
+            border-bottom: 1px solid #475569;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.2s;
+        }
+
+        .epic-header:hover {
+            background: #334155;
+        }
+
+        .epic-header.expanded {
+            background: #334155;
+            border-bottom-color: #3B82F6;
+        }
+
+        .epic-title {
+            font-weight: 600;
+            flex: 1;
+        }
+
+        .epic-meta {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            margin-left: 16px;
+        }
+
+        .epic-content {
+            padding: 16px;
+        }
+
+        .stories-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 16px;
+        }
+
+        .story-card {
+            background: #0F172A;
+            border: 1px solid #334155;
+            border-radius: 6px;
+            padding: 16px;
+            transition: all 0.2s;
+        }
+
+        .story-card:hover {
+            border-color: #3B82F6;
+            box-shadow: 0 0 12px rgba(59, 130, 246, 0.15);
+        }
+
+        .story-id {
+            font-size: 12px;
+            font-weight: 700;
+            color: #60A5FA;
+            margin-bottom: 8px;
+        }
+
+        .story-text {
+            font-size: 13px;
+            color: #F1F5F9;
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+
+        .story-meta {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .size-badge {
+            padding: 4px 8px;
+            border-radius: 3px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .size-s { background: #10B981; color: white; }
+        .size-m { background: #3B82F6; color: white; }
+        .size-l { background: #F59E0B; color: white; }
+        .size-xl { background: #EF4444; color: white; }
+
+        .req-ids {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+            font-size: 11px;
+        }
+
+        .req-id {
+            background: #334155;
+            padding: 2px 6px;
+            border-radius: 2px;
+            color: #94A3B8;
+        }
+
+        .acceptance-toggle {
+            padding: 8px 0;
+            margin-top: 12px;
+            border-top: 1px solid #334155;
+        }
+
+        .acceptance-toggle button {
+            background: none;
+            border: none;
+            color: #60A5FA;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 0;
+        }
+
+        .acceptance-toggle button:hover {
+            color: #93C5FD;
+        }
+
+        .acceptance-criteria {
+            margin-top: 8px;
+            padding: 8px;
+            background: #0F172A;
+            border: 1px solid #334155;
+            border-radius: 3px;
+            font-size: 12px;
+            color: #94A3B8;
+        }
+
+        .epic-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 24px;
+        }
+
+        .epic-table th {
+            background: #1E293B;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 13px;
+            color: #94A3B8;
+            border-bottom: 2px solid #475569;
+        }
+
+        .epic-table td {
+            padding: 12px;
+            border-bottom: 1px solid #334155;
+            font-size: 13px;
+        }
+
+        .epic-table tr:hover {
+            background: #1E293B;
+        }
+
+        .dependency-graph {
+            background: #1E293B;
+            border: 1px solid #475569;
+            border-radius: 6px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .dependency-item {
+            margin-bottom: 16px;
+            font-size: 13px;
+        }
+
+        .dependency-arrow {
+            color: #60A5FA;
+            margin: 0 8px;
+        }
+
+        .sprint-sizing-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 24px;
+        }
+
+        .sprint-sizing-table th {
+            background: #1E293B;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 13px;
+            color: #94A3B8;
+            border-bottom: 2px solid #475569;
+        }
+
+        .sprint-sizing-table td {
+            padding: 12px;
+            border-bottom: 1px solid #334155;
+            font-size: 13px;
+        }
+
+        .sprint-sizing-table tr:hover {
+            background: #1E293B;
+        }
+
+        .estimation-guide {
+            background: #1E293B;
+            border: 1px solid #475569;
+            border-radius: 6px;
+            padding: 16px;
+            margin-bottom: 24px;
+        }
+
+        .estimation-row {
+            display: grid;
+            grid-template-columns: 80px 1fr 150px 1fr;
+            gap: 16px;
+            margin-bottom: 16px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #334155;
+        }
+
+        .estimation-row:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .estimation-size {
+            font-weight: 700;
+            color: #60A5FA;
+        }
+
+        .estimation-duration {
+            color: #94A3B8;
+            font-size: 12px;
+        }
+
+        .estimation-example {
+            color: #94A3B8;
+            font-size: 12px;
+        }
+
+        .expand-icon {
+            margin-left: 8px;
+            transition: transform 0.2s;
+        }
+
+        .expand-icon.expanded {
+            transform: rotate(180deg);
+        }
+
+        .legend {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            padding: 12px;
+            background: #1E293B;
+            border-radius: 4px;
+            border: 1px solid #334155;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 2px;
+        }
+
+        @media (max-width: 768px) {
+            .stories-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header-top {
+                flex-direction: column;
+                gap: 16px;
+            }
+
+            .epic-meta {
+                flex-wrap: wrap;
+            }
+
+            .tabs {
+                padding: 0 12px;
+            }
+
+            .content {
+                padding: 0 12px 24px;
+            }
+
+            header {
+                padding: 16px;
+                margin-bottom: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel" data-type="module">
+        const { useState } = React;
+
+        const COLORS = {
+            bg: "#0F172A",
+            surface: "#1E293B",
+            surfaceAlt: "#334155",
+            border: "#475569",
+            accent: "#3B82F6",
+            accentLight: "#60A5FA",
+            green: "#10B981",
+            amber: "#F59E0B",
+            red: "#EF4444",
+            purple: "#8B5CF6",
+            cyan: "#06B6D4",
+            pink: "#EC4899",
+            text: "#F1F5F9",
+            textMuted: "#94A3B8",
+            textDim: "#64748B",
+        };
+
+        const BACKLOG_DATA = {
+            epics: [
+                {
+                    id: "E1",
+                    name: "Infrastructure & Foundation",
+                    phase: "P1",
+                    description: "Sets up the development environment, database, deployment pipeline, and core application framework. Everything else depends on this.",
+                    sizeDistribution: { L: 5, M: 2, S: 1 },
+                    stories: [
+                        {
+                            id: "E1-01",
+                            text: "As a developer, I need a PostgreSQL database deployed with the core schema (Customer, Contract, Material, Tank, CustodyEvent, ReconciliationResult, User tables) so that all services have a data store.",
+                            size: "L",
+                            reqIds: ["NFR-AV02", "NFR-AV04"],
+                            criteria: "Multi-AZ RDS instance running. Schema migrated. Connection from API service verified. Automated backups confirmed."
+                        },
+                        {
+                            id: "E1-02",
+                            text: "As a developer, I need an S3 bucket configured with versioning and server-side encryption for document storage.",
+                            size: "S",
+                            reqIds: ["NFR-SE02", "NFR-AV05"],
+                            criteria: "Bucket created. Versioning enabled. AES-256 encryption active. Upload/download from API service verified."
+                        },
+                        {
+                            id: "E1-03",
+                            text: "As a developer, I need an SQS queue configured for async event processing with a dead-letter queue for failures.",
+                            size: "M",
+                            reqIds: ["NFR-AV03"],
+                            criteria: "Main queue and DLQ created. Messages published and consumed successfully. Failed messages route to DLQ after 3 retries."
+                        },
+                        {
+                            id: "E1-04",
+                            text: "As a developer, I need a FastAPI application deployed on ECS Fargate with health check endpoints, structured logging, and CORS configuration.",
+                            size: "L",
+                            reqIds: ["NFR-PE01"],
+                            criteria: "API service running on Fargate. Health check returns 200. Logs visible in CloudWatch. CORS allows portal origin."
+                        },
+                        {
+                            id: "E1-05",
+                            text: "As a developer, I need a React application scaffolded and deployed via CloudFront with the tab-based navigation structure, authentication integration, and role-aware routing.",
+                            size: "L",
+                            reqIds: ["FR-P01", "NFR-SE03"],
+                            criteria: "Portal loads in browser. Login flow works. Routes restricted by role. Deployed via CI/CD."
+                        },
+                        {
+                            id: "E1-06",
+                            text: "As a developer, I need a CI/CD pipeline (GitHub Actions) that builds, tests, and deploys the API and portal to staging and production environments.",
+                            size: "L",
+                            reqIds: [],
+                            criteria: "Push to main triggers build. Tests run. Staging deploys automatically. Production deploys on manual approval."
+                        },
+                        {
+                            id: "E1-07",
+                            text: "As a developer, I need user authentication with SSO support for SCT staff and email/password for customer users, with role-based access control enforced at the API layer.",
+                            size: "L",
+                            reqIds: ["NFR-SE03", "NFR-SE04", "FR-P02"],
+                            criteria: "SSO login works for SCT users. Email/password works for customer users. API rejects unauthorized requests. Customer users cannot access other customers' data."
+                        },
+                        {
+                            id: "E1-08",
+                            text: "As a developer, I need an immutable audit log that records all data modifications, user actions, and reconciliation decisions.",
+                            size: "M",
+                            reqIds: ["NFR-SE05", "NFR-DI01"],
+                            criteria: "Audit entries written on every create/update/delete. Entries include user, timestamp, action, before/after. Log is append-only (no update/delete on audit table)."
+                        }
+                    ]
+                },
+                {
+                    id: "E2",
+                    name: "Document Processing & AI",
+                    phase: "P1",
+                    description: "Enables upload, classification, and AI extraction of chemical custody documents. Core capability that feeds receipt, shipment, and invoice workflows.",
+                    sizeDistribution: { XL: 1, L: 2, M: 3, S: 1 },
+                    stories: [
+                        {
+                            id: "E2-01",
+                            text: "As an SCT operator, I can upload documents (PDF or image) through the portal and have them stored in S3 with metadata (upload time, uploader, source channel).",
+                            size: "M",
+                            reqIds: ["FR-D01"],
+                            criteria: "Upload button on portal. File stored in S3. Metadata recorded in database. File retrievable for viewing."
+                        },
+                        {
+                            id: "E2-02",
+                            text: "As a system, I can receive documents via email attachment and route them to S3 for processing.",
+                            size: "L",
+                            reqIds: ["FR-D01"],
+                            criteria: "Email received at configured address. Attachment extracted and stored in S3. Metadata includes sender, subject, timestamp."
+                        },
+                        {
+                            id: "E2-03",
+                            text: "As a system, I can receive documents via S3 file drop (from external systems) and trigger processing automatically.",
+                            size: "M",
+                            reqIds: ["FR-D01"],
+                            criteria: "File dropped in designated S3 prefix triggers processing. File moved to processed prefix after ingestion."
+                        },
+                        {
+                            id: "E2-04",
+                            text: "As a system, I can automatically classify incoming documents by type (weight cert, BOL, CoA, invoice, contract) using Claude API.",
+                            size: "L",
+                            reqIds: ["FR-D02"],
+                            criteria: "Document classified on arrival. Classification type stored. Misclassified documents routable to manual review. Accuracy target: >90%."
+                        },
+                        {
+                            id: "E2-05",
+                            text: "As a system, I can extract structured fields from weight certificates, BOLs, and invoices using Claude API, attaching confidence scores to each field.",
+                            size: "XL",
+                            reqIds: ["FR-D03", "FR-R03"],
+                            criteria: "Extraction returns structured JSON with field-level confidence. Fields populate the appropriate custody event record. Low-confidence fields flagged for review."
+                        },
+                        {
+                            id: "E2-06",
+                            text: "As an SCT operator, I can review extracted document data alongside the original document and correct any errors before the data is finalized.",
+                            size: "M",
+                            reqIds: ["FR-D04"],
+                            criteria: "Side-by-side view: original document on left, extracted fields on right. Fields editable. Save commits corrections."
+                        },
+                        {
+                            id: "E2-07",
+                            text: "As a system, I enforce completeness requirements — custody events remain in PENDING status until all required documents are attached.",
+                            size: "S",
+                            reqIds: ["FR-D05", "FR-N02"],
+                            criteria: "Receipt without weight cert stays PENDING. Shipment without BOL stays PENDING. PENDING events visible in portal with \"missing documents\" indicator."
+                        }
+                    ]
+                },
+                {
+                    id: "E3",
+                    name: "Contract Management",
+                    phase: "P1",
+                    description: "Allows SCT to set up customer contracts with pricing terms and tolerances that drive all downstream reconciliation.",
+                    sizeDistribution: { L: 2, M: 2, S: 1 },
+                    stories: [
+                        {
+                            id: "E3-01",
+                            text: "As an SCT operator, I can create a new customer record with company name, ERP reference, and contact information.",
+                            size: "S",
+                            reqIds: [],
+                            criteria: "Customer created via portal form. Appears in customer list. Editable."
+                        },
+                        {
+                            id: "E3-02",
+                            text: "As an SCT operator, I can create a contract for a customer with effective/expiry dates, pricing terms (fixed-rate or per-unit), and associate it with specific materials.",
+                            size: "L",
+                            reqIds: ["FR-C01", "FR-C02"],
+                            criteria: "Contract form with required fields. Pricing model stored as structured data. Only one active contract per customer-material combination."
+                        },
+                        {
+                            id: "E3-03",
+                            text: "As an SCT operator, I can set tolerance thresholds on a contract for receipt variance, volume matching, and yield, with system-provided defaults that I can override.",
+                            size: "M",
+                            reqIds: ["FR-C03"],
+                            criteria: "Tolerance fields on contract form. Defaults pre-populated. Overridable. Tolerances used by the reconciliation engine."
+                        },
+                        {
+                            id: "E3-04",
+                            text: "As an SCT operator, I can define the bill of materials (BoM) on a contract specifying expected input-to-output yield ratios per product.",
+                            size: "M",
+                            reqIds: ["FR-C04"],
+                            criteria: "BoM section on contract form. Input material, output material, expected yield ratio. Stored as structured data."
+                        },
+                        {
+                            id: "E3-05",
+                            text: "As an SCT operator, I can upload a contract PDF and have it linked to the contract record for reference.",
+                            size: "L",
+                            reqIds: ["FR-C06"],
+                            criteria: "Upload stores PDF in S3. Link displayed on contract detail page. (AI extraction of contract terms deferred to P2.)"
+                        }
+                    ]
+                },
+                {
+                    id: "E4",
+                    name: "Receipt & Inbound Reconciliation",
+                    phase: "P1",
+                    description: "Records inbound material deliveries and runs the first reconciliation check — weight cert vs. tank gauge.",
+                    sizeDistribution: { L: 2, M: 4 },
+                    stories: [
+                        {
+                            id: "E4-01",
+                            text: "As an SCT operator, I can record an inbound receipt with material type, customer, carrier, vehicle ID, and quantity from the weight certificate.",
+                            size: "M",
+                            reqIds: ["FR-R01"],
+                            criteria: "Receipt form in portal. CustodyEvent (type=receipt) created. Associated with correct customer and material."
+                        },
+                        {
+                            id: "E4-02",
+                            text: "As a system, when a weight certificate is uploaded and extracted, I automatically create or update the receipt record with the extracted data.",
+                            size: "L",
+                            reqIds: ["FR-R02", "FR-R03"],
+                            criteria: "Document upload triggers extraction. Extracted fields auto-populate receipt. Receipt linked to document."
+                        },
+                        {
+                            id: "E4-03",
+                            text: "As a system, I capture the tank gauge reading at receipt time and store it alongside the weight certificate quantity.",
+                            size: "M",
+                            reqIds: ["FR-R04"],
+                            criteria: "Tank gauge reading recorded with timestamp and gauge ID. Both weight cert qty and gauge qty visible on the receipt record."
+                        },
+                        {
+                            id: "E4-04",
+                            text: "As a system, I automatically compare weight cert quantity against tank gauge quantity and write a ReconciliationResult with PASS, FLAG, or FAIL based on the contract tolerance.",
+                            size: "L",
+                            reqIds: ["FR-R05"],
+                            criteria: "Reconciliation runs automatically on receipt creation. Result includes expected, actual, variance, tolerance, and status. PASS if within tolerance; FLAG if above; FAIL if above critical threshold."
+                        },
+                        {
+                            id: "E4-05",
+                            text: "As an SCT operator, I can view receipt details including both quantities, the variance, the reconciliation result, and the linked weight certificate document.",
+                            size: "M",
+                            reqIds: ["FR-P04"],
+                            criteria: "Receipt detail page shows all fields. Document viewable inline. Reconciliation status displayed with color coding (green/amber/red)."
+                        },
+                        {
+                            id: "E4-06",
+                            text: "As an SCT operator, I can resolve a flagged receipt reconciliation by adding a resolution note explaining the variance.",
+                            size: "M",
+                            reqIds: ["NFR-DI01", "FR-I06"],
+                            criteria: "Resolve button on flagged receipts. Resolution note required. Original result preserved. Resolution recorded in audit log."
+                        }
+                    ]
+                },
+                {
+                    id: "E5",
+                    name: "Tank Inventory & Storage",
+                    phase: "P1",
+                    description: "Provides live tank visibility and continuous custody balance tracking — the \"no phone call needed\" capability from the pitch.",
+                    sizeDistribution: { XL: 1, L: 1, M: 2, S: 1 },
+                    stories: [
+                        {
+                            id: "E5-01",
+                            text: "As a developer, I need a tank gauge polling service that reads levels from configured instruments on a schedule (default: every 5 minutes) via Modbus/TCP or REST API.",
+                            size: "XL",
+                            reqIds: ["FR-S01", "FR-S03", "IR-01"],
+                            criteria: "Polling service runs on schedule. Readings stored with tank ID, timestamp, level, and volume. Missed readings logged. At least one protocol working for pilot."
+                        },
+                        {
+                            id: "E5-02",
+                            text: "As an SCT operator, I can configure tanks in the system with tag, material assignment, capacity, gauge type, and gauge endpoint.",
+                            size: "M",
+                            reqIds: [],
+                            criteria: "Tank configuration form in portal. Tank list view. Editable. Gauge endpoint tested on save."
+                        },
+                        {
+                            id: "E5-03",
+                            text: "As a system, I maintain a running custody balance per customer per material, updated on receipt, batch, and shipment events.",
+                            size: "L",
+                            reqIds: ["FR-S02", "NFR-DI02"],
+                            criteria: "Balance recalculated from event history. Matches running total. Balance viewable on dashboard."
+                        },
+                        {
+                            id: "E5-04",
+                            text: "As a customer portal user, I can see my live tank balances by material on the dashboard without making a request.",
+                            size: "M",
+                            reqIds: ["FR-P03"],
+                            criteria: "Dashboard loads balances automatically. Refresh interval configurable. Customer sees only their own materials."
+                        },
+                        {
+                            id: "E5-05",
+                            text: "As a system, I flag unexpected inventory drops that don't correspond to a recorded batch or shipment event.",
+                            size: "S",
+                            reqIds: ["FR-S04"],
+                            criteria: "Alert generated when tank level drops by more than a configurable threshold with no matching event. Alert visible in portal and sent via email."
+                        }
+                    ]
+                },
+                {
+                    id: "E6",
+                    name: "Shipment Tracking",
+                    phase: "P1",
+                    description: "Records outbound material dispatches, adjusts custody balances, and validates against customer orders.",
+                    sizeDistribution: { L: 1, M: 2, S: 1 },
+                    stories: [
+                        {
+                            id: "E6-01",
+                            text: "As an SCT operator, I can record an outbound shipment with material, customer, shipped quantity, carrier, BOL number, and destination.",
+                            size: "M",
+                            reqIds: ["FR-SH01"],
+                            criteria: "Shipment form in portal. CustodyEvent (type=shipment) created. Custody balance decreased by shipped quantity."
+                        },
+                        {
+                            id: "E6-02",
+                            text: "As a system, when a BOL is uploaded and extracted, I auto-populate the shipment record with extracted data.",
+                            size: "L",
+                            reqIds: ["FR-SH02"],
+                            criteria: "BOL upload triggers extraction. Fields map to shipment record. Low-confidence extractions flagged."
+                        },
+                        {
+                            id: "E6-03",
+                            text: "As a system, I compare shipped quantity against the customer's order quantity and flag discrepancies beyond tolerance.",
+                            size: "M",
+                            reqIds: ["FR-SH03"],
+                            criteria: "Reconciliation result written. Variance calculated. FLAG if over tolerance."
+                        },
+                        {
+                            id: "E6-04",
+                            text: "As a customer portal user, I can view my shipment history with BOL details and reconciliation status.",
+                            size: "S",
+                            reqIds: ["FR-P04"],
+                            criteria: "Shipment list filterable by date, material. Detail view shows all data and linked BOL document."
+                        }
+                    ]
+                },
+                {
+                    id: "E7",
+                    name: "Invoice Reconciliation",
+                    phase: "P1",
+                    description: "The highest-value P1 capability — auto-validating toll invoices before they reach AP.",
+                    sizeDistribution: { L: 4, M: 2 },
+                    stories: [
+                        {
+                            id: "E7-01",
+                            text: "As an SCT finance user, I can enter a toll processing invoice with vendor reference, line items (material, quantity, rate, amount), total, and billing period.",
+                            size: "M",
+                            reqIds: ["FR-I01"],
+                            criteria: "Invoice form in portal. CustodyEvent (type=invoice) created. Line items stored as structured data."
+                        },
+                        {
+                            id: "E7-02",
+                            text: "As a system, I validate the invoiced rate against the contract rate and flag any deviation.",
+                            size: "L",
+                            reqIds: ["FR-I01"],
+                            criteria: "Rate comparison runs automatically. Exact match required. Any delta generates a FAIL result with the specific amount and percentage."
+                        },
+                        {
+                            id: "E7-03",
+                            text: "As a system, I validate the invoiced volume against the sum of batch/shipment records for the billing period and flag deviations beyond tolerance.",
+                            size: "L",
+                            reqIds: ["FR-I02"],
+                            criteria: "Volume summed from custody events in the billing period. Variance calculated. PASS/FLAG/FAIL based on contract tolerance."
+                        },
+                        {
+                            id: "E7-04",
+                            text: "As a system, I detect duplicate invoices by matching invoice reference, vendor, amount, and date against historical records.",
+                            size: "M",
+                            reqIds: ["FR-I03"],
+                            criteria: "Duplicate detection runs on invoice creation. Match found → FAIL status, invoice blocked. Alert sent."
+                        },
+                        {
+                            id: "E7-05",
+                            text: "As an SCT finance user, I can review flagged invoices in a validation queue, see the specific reconciliation failures with expected vs. actual values, and approve or reject the invoice.",
+                            size: "L",
+                            reqIds: ["FR-I04", "FR-P05"],
+                            criteria: "Queue shows all flagged invoices. Each row shows rule name, expected, actual, variance. Approve/reject buttons. Actions recorded in audit log."
+                        },
+                        {
+                            id: "E7-06",
+                            text: "As an SCT finance user, I cannot approve an invoice with a FAIL-status reconciliation result unless I provide a documented override reason.",
+                            size: "L",
+                            reqIds: ["FR-I06"],
+                            criteria: "Approve button disabled on FAIL invoices. Override flow requires resolution note. Override logged. Original FAIL result preserved."
+                        }
+                    ]
+                },
+                {
+                    id: "E8",
+                    name: "Customer Portal",
+                    phase: "P1",
+                    description: "The user-facing application tying everything together — SCT's commercial differentiator.",
+                    sizeDistribution: { XL: 1, L: 2, M: 3, S: 1 },
+                    stories: [
+                        {
+                            id: "E8-01",
+                            text: "As an SCT operator, I can see a dashboard with a summary of all customers, open receipts, pending reconciliations, and flagged invoices.",
+                            size: "L",
+                            reqIds: ["FR-P03"],
+                            criteria: "Dashboard loads on login. Cards show counts for key metrics. Click-through to detail views."
+                        },
+                        {
+                            id: "E8-02",
+                            text: "As a customer user, I can see a dashboard scoped to my own data showing live tank balances, recent receipts, recent shipments, and invoice statuses.",
+                            size: "L",
+                            reqIds: ["FR-P02", "FR-P03"],
+                            criteria: "Customer dashboard loads only their data. No other customer data visible. Tank balances, receipt list, shipment list, invoice statuses all present."
+                        },
+                        {
+                            id: "E8-03",
+                            text: "As any user, I can view a receipt list filterable by date range, material, customer (SCT only), and reconciliation status.",
+                            size: "M",
+                            reqIds: ["FR-P04"],
+                            criteria: "Filter controls work. List updates on filter change. Pagination for large result sets."
+                        },
+                        {
+                            id: "E8-04",
+                            text: "As any user, I can view an invoice list filterable by date range, customer, and validation status (all, flagged, approved, rejected).",
+                            size: "M",
+                            reqIds: ["FR-P05"],
+                            criteria: "Filter controls work. Status badges (green/amber/red) on each row. Click-through to detail."
+                        },
+                        {
+                            id: "E8-05",
+                            text: "As any user, I can view a shipment list filterable by date range, material, and carrier.",
+                            size: "S",
+                            reqIds: [],
+                            criteria: "List view with filters. Detail view with linked documents."
+                        },
+                        {
+                            id: "E8-06",
+                            text: "As an SCT operator, I can manage customer portal users — invite, deactivate, and assign to a customer account.",
+                            size: "M",
+                            reqIds: ["FR-P02"],
+                            criteria: "User management page. Invite sends email. User linked to customer. Deactivation prevents login."
+                        },
+                        {
+                            id: "E8-07",
+                            text: "As any user, reconciliation results are displayed in plain language stating what was compared, expected value, actual value, and whether it passed.",
+                            size: "XL",
+                            reqIds: ["NFR-US02"],
+                            criteria: "Non-technical users can understand the result. No codes or IDs exposed. Example: \"Weight cert: 42,150 lbs. Tank gauge: 42,020 lbs. Variance: -0.31%. Status: PASS (tolerance: ±0.5%).\""
+                        }
+                    ]
+                },
+                {
+                    id: "E9",
+                    name: "Notifications & Alerts",
+                    phase: "P1",
+                    description: "Pushes reconciliation flags and missing-document alerts to the right people without them needing to check the portal.",
+                    sizeDistribution: { L: 1, M: 2, S: 1 },
+                    stories: [
+                        {
+                            id: "E9-01",
+                            text: "As a system, I send an email notification when a reconciliation result is flagged (FLAG or FAIL), identifying the event, rule, and variance.",
+                            size: "L",
+                            reqIds: ["FR-N01", "IR-06"],
+                            criteria: "Email sent within 5 minutes. Includes event type, customer, material, rule name, expected, actual, variance. Recipient list configurable per rule type."
+                        },
+                        {
+                            id: "E9-02",
+                            text: "As a system, I send an email notification when a custody event is held for missing documents, identifying what's missing.",
+                            size: "M",
+                            reqIds: ["FR-N02"],
+                            criteria: "Email lists the event and the specific missing document(s). Sent to the responsible party (configurable)."
+                        },
+                        {
+                            id: "E9-03",
+                            text: "As an SCT operator, I can configure notification recipients per rule type (operations vs. finance vs. customer contact).",
+                            size: "M",
+                            reqIds: ["FR-N01"],
+                            criteria: "Configuration UI in portal. Recipients selectable per rule type. Changes take effect immediately."
+                        },
+                        {
+                            id: "E9-04",
+                            text: "As a system, I send email via AWS SES with proper bounce and complaint handling.",
+                            size: "S",
+                            reqIds: ["IR-06"],
+                            criteria: "SES configured. Emails delivered. Bounces logged. Complaint handling configured."
+                        }
+                    ]
+                },
+                {
+                    id: "E10",
+                    name: "Batch Processing & Yield",
+                    phase: "P2",
+                    description: "Extends the custody chain to cover chemical processing — the step between receipt and shipment where yield reconciliation creates the most value.",
+                    sizeDistribution: { XL: 1, L: 3, M: 2 },
+                    stories: [
+                        {
+                            id: "E10-01",
+                            text: "As an SCT operator, I can record a batch production run with input materials/quantities, output material/quantity, batch conditions (temperature, operator), and timestamp.",
+                            size: "L",
+                            reqIds: ["FR-B01"],
+                            criteria: "Batch form in portal. CustodyEvent (type=batch) created. Input and output quantities stored. Custody balance adjusted (input decreased, output increased)."
+                        },
+                        {
+                            id: "E10-02",
+                            text: "As a system, I can ingest batch records from SCT's LIMS or batch recording system via API or structured file export.",
+                            size: "L",
+                            reqIds: ["FR-B02", "IR-04"],
+                            criteria: "Integration operational. Batch records flow automatically. Manual entry remains as fallback."
+                        },
+                        {
+                            id: "E10-03",
+                            text: "As a system, I calculate actual yield and compare it against the contracted BoM expected yield, writing a ReconciliationResult.",
+                            size: "L",
+                            reqIds: ["FR-B03"],
+                            criteria: "Yield = output qty / input qty. Compared to BoM. PASS/FLAG/FAIL based on tolerance. Variance percentage stored."
+                        },
+                        {
+                            id: "E10-04",
+                            text: "As an SCT operator or customer user, I can view yield variance breakdowns showing expected vs. actual quantities and percentages.",
+                            size: "M",
+                            reqIds: ["FR-B04"],
+                            criteria: "Batch detail view shows input, output, expected yield, actual yield, variance. Accessible to authorized customer users."
+                        },
+                        {
+                            id: "E10-05",
+                            text: "As an SCT operator, I can view a yield trend chart showing actual yield over time per product.",
+                            size: "M",
+                            reqIds: ["FR-P06"],
+                            criteria: "Line chart with time on X axis, yield % on Y axis. Filterable by product. Expected yield shown as a reference line."
+                        },
+                        {
+                            id: "E10-06",
+                            text: "As a system, invoiced volumes for toll processing are now validated against batch records (not just shipments), providing a more accurate reconciliation.",
+                            size: "XL",
+                            reqIds: ["FR-I02"],
+                            criteria: "Invoice volume validation includes batch output. Reconciliation result reflects the batch-based comparison."
+                        }
+                    ]
+                },
+                {
+                    id: "E11",
+                    name: "Index Pricing & Advanced Contracts",
+                    phase: "P2",
+                    description: "Adds index-linked and concentration-linked pricing support — critical for SCT's enterprise chemical company customers.",
+                    sizeDistribution: { L: 3, M: 2 },
+                    stories: [
+                        {
+                            id: "E11-01",
+                            text: "As a system, I ingest daily commodity price data from ICIS, OPIS, or Chemical Week via API or data file and store it for reference.",
+                            size: "L",
+                            reqIds: ["IR-05", "FR-C05"],
+                            criteria: "Daily pricing data stored. Historical prices retained. Data available by end of day. Missing data flagged for investigation."
+                        },
+                        {
+                            id: "E11-02",
+                            text: "As an SCT operator, I can configure index-linked pricing on a contract, specifying the index source, formula, and applicable date logic.",
+                            size: "M",
+                            reqIds: ["FR-C05"],
+                            criteria: "Contract form supports index-linked pricing type. Formula configuration (e.g., index + margin, index × multiplier). Date logic: delivery date or invoice date."
+                        },
+                        {
+                            id: "E11-03",
+                            text: "As a system, I validate index-linked invoices by computing the should-cost price using the published index on the delivery date and the contract formula, and flag any delta.",
+                            size: "L",
+                            reqIds: ["FR-I05"],
+                            criteria: "Should-cost calculated. Delta displayed. PASS/FLAG/FAIL based on tolerance. Should-cost breakdown visible in invoice detail."
+                        },
+                        {
+                            id: "E11-04",
+                            text: "As a system, I use Claude API to extract structured pricing terms, tolerances, and BoM from uploaded contract PDFs, presenting extracted data for human review before activation.",
+                            size: "L",
+                            reqIds: ["FR-C06"],
+                            criteria: "Contract PDF uploaded → extraction runs → extracted fields displayed for review → SCT staff confirms/edits → contract created. Covers pricing model, tolerances, material references, dates."
+                        },
+                        {
+                            id: "E11-05",
+                            text: "As an SCT operator, I can configure concentration-linked pricing where the rate adjusts based on delivered material concentration from the CoA.",
+                            size: "M",
+                            reqIds: ["FR-C07", "FR-R06"],
+                            criteria: "Pricing formula references CoA concentration. Adjusted rate computed. Applied during invoice validation."
+                        }
+                    ]
+                },
+                {
+                    id: "E12",
+                    name: "Portal Expansion",
+                    phase: "P2",
+                    description: "Adds batch/yield views, contract management, and deeper navigation to the portal.",
+                    sizeDistribution: { L: 2, M: 2 },
+                    stories: [
+                        {
+                            id: "E12-01",
+                            text: "As any user, I can view a batch list filterable by date, product, and reconciliation status, with click-through to batch detail.",
+                            size: "M",
+                            reqIds: ["FR-P06"],
+                            criteria: "Batch list with filters. Detail view with yield breakdown and linked documents."
+                        },
+                        {
+                            id: "E12-02",
+                            text: "As an SCT operator, I can view and edit contract details including pricing terms, tolerances, and BoM through the portal.",
+                            size: "L",
+                            reqIds: ["FR-P07"],
+                            criteria: "Contract detail page with structured view. Edit form for SCT ops. Change history tracked and visible."
+                        },
+                        {
+                            id: "E12-03",
+                            text: "As a customer user, I can view my active contract terms (pricing, tolerances) in the portal as read-only.",
+                            size: "M",
+                            reqIds: ["FR-P07"],
+                            criteria: "Customer sees own contract. Read-only. No edit capability. Pricing terms, tolerances, and BoM displayed."
+                        },
+                        {
+                            id: "E12-04",
+                            text: "As any user, I can configure notification preferences (immediate vs. daily digest) in my portal settings.",
+                            size: "L",
+                            reqIds: ["FR-N03"],
+                            criteria: "Settings page with notification toggle. Digest mode aggregates alerts and sends once daily at a configurable time."
+                        }
+                    ]
+                },
+                {
+                    id: "E13",
+                    name: "Inbound Supplier Validation",
+                    phase: "P3",
+                    description: "Addresses SCT's own buying-side problem — validating supplier invoices and delivery accuracy for raw material purchases.",
+                    sizeDistribution: { L: 4, M: 1 },
+                    stories: [
+                        {
+                            id: "E13-01",
+                            text: "As an SCT operator, I can record inbound supplier deliveries with supplier name, material, delivery ticket quantity, and tank gauge reading.",
+                            size: "M",
+                            reqIds: ["FR-I07"],
+                            criteria: "Supplier receipt form. CustodyEvent created with supplier context. Both delivery ticket and gauge quantities stored."
+                        },
+                        {
+                            id: "E13-02",
+                            text: "As a system, I compare supplier delivery ticket quantity against SCT's tank gauge reading and flag discrepancies.",
+                            size: "L",
+                            reqIds: ["FR-I07"],
+                            criteria: "Same reconciliation logic as FR-R05 but for SCT's inbound suppliers. Tolerance configurable per supplier contract."
+                        },
+                        {
+                            id: "E13-03",
+                            text: "As a system, I validate supplier invoices against delivery records, contract terms, and applicable pricing indexes.",
+                            size: "L",
+                            reqIds: ["FR-I07"],
+                            criteria: "Supplier invoice reconciled the same way as toll invoices. Rate, volume, index, and duplicate checks applied."
+                        },
+                        {
+                            id: "E13-04",
+                            text: "As an SCT finance user, I can review flagged supplier invoices in a separate validation queue from toll customer invoices.",
+                            size: "L",
+                            reqIds: ["FR-I07"],
+                            criteria: "Supplier invoice queue distinct from toll queue. Same approve/reject/override workflow."
+                        },
+                        {
+                            id: "E13-05",
+                            text: "As a system, I calculate the value gap when delivered concentration is below the contract specification and surface it as a potential credit.",
+                            size: "L",
+                            reqIds: ["FR-R06"],
+                            criteria: "CoA concentration compared to contract spec. Shortfall calculated as (spec - actual) / spec × invoice amount. Value gap displayed on the supplier receipt detail."
+                        }
+                    ]
+                },
+                {
+                    id: "E14",
+                    name: "Analytics & Anomaly Detection",
+                    phase: "P3",
+                    description: "Adds historical analysis and pattern detection to catch systematic issues that individual tolerance checks miss.",
+                    sizeDistribution: { XL: 1, L: 2, M: 2 },
+                    stories: [
+                        {
+                            id: "E14-01",
+                            text: "As a system, I run nightly anomaly detection across delivery, yield, and invoicing data to identify statistically unusual patterns.",
+                            size: "XL",
+                            reqIds: ["FR-B05"],
+                            criteria: "Nightly batch job runs statistical models (Z-score, Isolation Forest). Anomalies flagged with confidence score. Results visible in portal."
+                        },
+                        {
+                            id: "E14-02",
+                            text: "As a system, I monitor yield trends per product and flag when actual yield drifts below the historical norm across multiple consecutive batches.",
+                            size: "L",
+                            reqIds: ["FR-B05"],
+                            criteria: "Rolling average calculated. Alert when yield falls below configurable threshold (e.g., 2 standard deviations). Drift alert distinguishable from single-batch variance."
+                        },
+                        {
+                            id: "E14-03",
+                            text: "As an SCT operator, I can view management dashboards showing variance trends, total savings captured, reconciliation pass rates, and dispute volumes over time.",
+                            size: "L",
+                            reqIds: ["FR-P08"],
+                            criteria: "Dashboard with date range selector. Charts: variance trend, savings, pass/flag/fail distribution, dispute count. Export to CSV."
+                        },
+                        {
+                            id: "E14-04",
+                            text: "As an SCT operator, I can export reconciliation data and audit trails to CSV or PDF for external reporting.",
+                            size: "M",
+                            reqIds: ["FR-P08"],
+                            criteria: "Export button on key list views. CSV includes all visible columns. PDF formatted for print."
+                        },
+                        {
+                            id: "E14-05",
+                            text: "As a system, anomaly detection correlates yield variances with input supplier, batch temperature, and operator to suggest investigation paths.",
+                            size: "M",
+                            reqIds: [],
+                            criteria: "When yield variance flagged, correlated variables displayed: \"Supplier X deliveries show 1.2% lower yield than average\" or \"Operator Y batches trend 0.8% below.\""
+                        }
+                    ]
+                },
+                {
+                    id: "E15",
+                    name: "Dispute Resolution & Escalation",
+                    phase: "P3",
+                    description: "Formalizes the process for resolving flagged reconciliation results — tracking them from flag to resolution.",
+                    sizeDistribution: { L: 2, M: 2 },
+                    stories: [
+                        {
+                            id: "E15-01",
+                            text: "As an SCT operator, I can assign a flagged reconciliation result to a specific user for investigation.",
+                            size: "M",
+                            reqIds: [],
+                            criteria: "Assignment dropdown on flagged results. Assignee notified via email. Assignment visible in the queue."
+                        },
+                        {
+                            id: "E15-02",
+                            text: "As an SCT operator, I can track dispute status (open, investigating, resolved) and add investigation notes to a flagged result.",
+                            size: "L",
+                            reqIds: [],
+                            criteria: "Status field on reconciliation results. Notes are append-only (threaded). Status changes logged in audit trail."
+                        },
+                        {
+                            id: "E15-03",
+                            text: "As a system, I send escalation notifications when a flagged result remains unresolved beyond a configurable time threshold.",
+                            size: "L",
+                            reqIds: ["FR-N04"],
+                            criteria: "Escalation timer configurable per rule type (e.g., 48 hours). Escalation email goes to a broader distribution list. Timer resets if status changes."
+                        },
+                        {
+                            id: "E15-04",
+                            text: "As a customer user, I can view the resolution status and notes on reconciliation flags related to my materials.",
+                            size: "M",
+                            reqIds: [],
+                            criteria: "Customer sees status (open/investigating/resolved) and resolution notes on their flagged events. Cannot edit or assign — read-only."
+                        }
+                    ]
+                }
+            ]
+        };
+
+        const getSizeColor = (size) => {
+            const colors = { S: COLORS.green, M: COLORS.accent, L: COLORS.amber, XL: COLORS.red };
+            return colors[size] || COLORS.accent;
+        };
+
+        function StoryCard({ story }) {
+            const [showCriteria, setShowCriteria] = useState(false);
+
+            return (
+                <div className="story-card">
+                    <div className="story-id">{story.id}</div>
+                    <div className="story-text">{story.text}</div>
+                    <div className="story-meta">
+                        <div className="size-badge" style={{ background: getSizeColor(story.size) }}>
+                            {story.size}
+                        </div>
+                    </div>
+                    {story.reqIds.length > 0 && (
+                        <div className="req-ids">
+                            {story.reqIds.map((req, idx) => (
+                                <span key={idx} className="req-id">{req}</span>
+                            ))}
+                        </div>
+                    )}
+                    <div className="acceptance-toggle">
+                        <button onClick={() => setShowCriteria(!showCriteria)}>
+                            {showCriteria ? '▼' : '▶'} Acceptance Criteria
+                        </button>
+                        {showCriteria && (
+                            <div className="acceptance-criteria">{story.criteria}</div>
+                        )}
+                    </div>
+                </div>
+            );
+        }
+
+        function EpicAccordion({ epic, expandedEpics, toggleEpic, sizeFilter }) {
+            const isExpanded = expandedEpics[epic.id];
+            const filteredStories = sizeFilter === 'All'
+                ? epic.stories
+                : epic.stories.filter(s => s.size === sizeFilter);
+
+            return (
+                <div className="epic-accordion">
+                    <div
+                        className={`epic-header ${isExpanded ? 'expanded' : ''}`}
+                        onClick={() => toggleEpic(epic.id)}
+                    >
+                        <div className="epic-title">
+                            {epic.id}: {epic.name}
+                        </div>
+                        <div className="epic-meta">
+                            <span className="badge badge-phase">{epic.phase}</span>
+                            <span className="badge badge-count">{filteredStories.length}</span>
+                            <span className="expand-icon" style={{
+                                transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)'
+                            }}>▼</span>
+                        </div>
+                    </div>
+                    {isExpanded && (
+                        <div className="epic-content">
+                            <p style={{ fontSize: '13px', color: COLORS.textMuted, marginBottom: '16px' }}>
+                                {epic.description}
+                            </p>
+                            <div className="stories-grid">
+                                {filteredStories.map((story) => (
+                                    <StoryCard key={story.id} story={story} />
+                                ))}
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        function EpicSummaryTab() {
+            return (
+                <div>
+                    <h2 style={{ fontSize: '18px', fontWeight: 600, marginBottom: '16px' }}>Epic Summary</h2>
+                    <div style={{ overflowX: 'auto' }}>
+                        <table className="epic-table">
+                            <thead>
+                                <tr>
+                                    <th>Epic</th>
+                                    <th>Phase</th>
+                                    <th>Sizes</th>
+                                    <th>Stories</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {BACKLOG_DATA.epics.map((epic) => {
+                                    const dist = epic.sizeDistribution;
+                                    const sizeStr = Object.entries(dist)
+                                        .reverse()
+                                        .map(([size, count]) => `${count}${size}`)
+                                        .join(', ');
+                                    return (
+                                        <tr key={epic.id}>
+                                            <td>{epic.id}: {epic.name}</td>
+                                            <td>{epic.phase}</td>
+                                            <td>{sizeStr}</td>
+                                            <td>{epic.stories.length}</td>
+                                        </tr>
+                                    );
+                                })}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            );
+        }
+
+        function DependenciesTab() {
+            const dependencies = [
+                "E1 (Infrastructure) → Everything",
+                "E2 (Documents) → E4 (Receipt) → E7 (Invoice)",
+                "E2 (Documents) → E6 (Shipment)",
+                "E3 (Contracts) → E4 (Receipt)",
+                "E3 (Contracts) → E7 (Invoice)",
+                "E3 (Contracts) → E10 (Batch)",
+                "E5 (Storage) → E4 (Receipt, for gauge readings)",
+                "E4 + E6 + E7 → E8 (Portal, needs data to display)",
+                "E10 (Batch) → E11 (Index Pricing, needs yield baseline)",
+                "E10 (Batch) → E14 (Analytics)",
+                "E7 (Invoice) → E13 (Supplier Validation, same pattern)",
+                "E9 (Notifications) can run in parallel with E4–E8"
+            ];
+
+            return (
+                <div>
+                    <h2 style={{ fontSize: '18px', fontWeight: 600, marginBottom: '16px' }}>Dependency Map</h2>
+                    <div className="dependency-graph">
+                        {dependencies.map((dep, idx) => (
+                            <div key={idx} className="dependency-item">
+                                {dep}
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            );
+        }
+
+        function SprintSizingTab() {
+            return (
+                <div>
+                    <h2 style={{ fontSize: '18px', fontWeight: 600, marginBottom: '16px' }}>Sprint Sizing Guide</h2>
+
+                    <h3 style={{ fontSize: '14px', fontWeight: 600, marginBottom: '16px', marginTop: '24px' }}>Estimation Guide</h3>
+                    <div className="estimation-guide">
+                        <div className="estimation-row">
+                            <div className="estimation-size">S</div>
+                            <div>Small, well-understood</div>
+                            <div className="estimation-duration">1–2 days</div>
+                            <div className="estimation-example">Config change, single API endpoint, simple UI component</div>
+                        </div>
+                        <div className="estimation-row">
+                            <div className="estimation-size">M</div>
+                            <div>Moderate complexity</div>
+                            <div className="estimation-duration">2–4 days</div>
+                            <div className="estimation-example">Feature with basic logic, one integration touch point</div>
+                        </div>
+                        <div className="estimation-row">
+                            <div className="estimation-size">L</div>
+                            <div>Significant effort</div>
+                            <div className="estimation-duration">3–5 days</div>
+                            <div className="estimation-example">Feature with business logic, validation, and UI</div>
+                        </div>
+                        <div className="estimation-row">
+                            <div className="estimation-size">XL</div>
+                            <div>Large, multi-component</div>
+                            <div className="estimation-duration">1–2 weeks</div>
+                            <div className="estimation-example">Integration + edge cases spanning multiple services</div>
+                        </div>
+                    </div>
+
+                    <h3 style={{ fontSize: '14px', fontWeight: 600, marginBottom: '16px', marginTop: '24px' }}>Phase Duration & Sizing</h3>
+                    <div style={{ overflowX: 'auto' }}>
+                        <table className="sprint-sizing-table">
+                            <thead>
+                                <tr>
+                                    <th>Phase</th>
+                                    <th>Stories</th>
+                                    <th>Size Distribution</th>
+                                    <th>Suggested Duration</th>
+                                    <th>Team Size</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>P1 — Pilot</td>
+                                    <td>52</td>
+                                    <td>4 XL, 18 L, 20 M, 10 S</td>
+                                    <td>12 weeks (6 sprints)</td>
+                                    <td>3–4 engineers + 1 designer</td>
+                                </tr>
+                                <tr>
+                                    <td>P2 — Core</td>
+                                    <td>15</td>
+                                    <td>1 XL, 8 L, 6 M</td>
+                                    <td>6 weeks (3 sprints)</td>
+                                    <td>3–4 engineers</td>
+                                </tr>
+                                <tr>
+                                    <td>P3 — Expansion</td>
+                                    <td>14</td>
+                                    <td>1 XL, 8 L, 5 M</td>
+                                    <td>6 weeks (3 sprints)</td>
+                                    <td>3–4 engineers</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p style={{ fontSize: '12px', color: COLORS.textMuted, marginTop: '16px' }}>
+                        Assumes a team of 3–4 engineers can complete roughly 3–4 L stories or 1 XL + 2 M stories per sprint, with standard overhead (code review, testing, deployment, meetings).
+                    </p>
+                </div>
+            );
+        }
+
+        function App() {
+            const [activeTab, setActiveTab] = useState('AllPhases');
+            const [sizeFilter, setSizeFilter] = useState('All');
+            const [expandedEpics, setExpandedEpics] = useState({});
+
+            const toggleEpic = (epicId) => {
+                setExpandedEpics(prev => ({
+                    ...prev,
+                    [epicId]: !prev[epicId]
+                }));
+            };
+
+            const getPhaseEpics = () => {
+                if (activeTab === 'AllPhases') return BACKLOG_DATA.epics;
+                if (activeTab === 'Phase1') return BACKLOG_DATA.epics.filter(e => e.phase === 'P1');
+                if (activeTab === 'Phase2') return BACKLOG_DATA.epics.filter(e => e.phase === 'P2');
+                if (activeTab === 'Phase3') return BACKLOG_DATA.epics.filter(e => e.phase === 'P3');
+                return [];
+            };
+
+            const phaseEpics = getPhaseEpics();
+            const totalStories = BACKLOG_DATA.epics.reduce((sum, e) => sum + e.stories.length, 0);
+            const p1Stories = BACKLOG_DATA.epics.filter(e => e.phase === 'P1').reduce((sum, e) => sum + e.stories.length, 0);
+            const p2Stories = BACKLOG_DATA.epics.filter(e => e.phase === 'P2').reduce((sum, e) => sum + e.stories.length, 0);
+            const p3Stories = BACKLOG_DATA.epics.filter(e => e.phase === 'P3').reduce((sum, e) => sum + e.stories.length, 0);
+
+            return (
+                <div className="container">
+                    <header>
+                        <div className="header-top">
+                            <div className="header-content">
+                                <h1>Product Backlog</h1>
+                                <p>Customer Material Custody Platform</p>
+                            </div>
+                            <div className="header-nav">
+                                <a href="index.html" className="back-link">← Back to Index</a>
+                            </div>
+                        </div>
+                        <div>
+                            <div style={{ marginBottom: '12px' }}>
+                                <span className="badge badge-info">v1.0</span>
+                                <span className="badge badge-info">April 3, 2026</span>
+                            </div>
+                            <div className="stats-bar">
+                                <div className="stat-item">
+                                    <span className="stat-value">{totalStories}</span>
+                                    <span>Stories</span>
+                                </div>
+                                <div className="stat-item">
+                                    <span className="stat-value">15</span>
+                                    <span>Epics</span>
+                                </div>
+                                <div className="stat-item">
+                                    <span className="stat-value">3</span>
+                                    <span>Phases</span>
+                                </div>
+                                <div className="stat-item">
+                                    <span className="stat-value">{p1Stories} / {p2Stories} / {p3Stories}</span>
+                                    <span>P1 / P2 / P3</span>
+                                </div>
+                            </div>
+                        </div>
+                    </header>
+
+                    <div className="tabs">
+                        <button
+                            className={`tab ${activeTab === 'AllPhases' ? 'active' : ''}`}
+                            onClick={() => setActiveTab('AllPhases')}
+                        >
+                            All Phases
+                        </button>
+                        <button
+                            className={`tab ${activeTab === 'Phase1' ? 'active' : ''}`}
+                            onClick={() => setActiveTab('Phase1')}
+                        >
+                            Phase 1 — Pilot
+                        </button>
+                        <button
+                            className={`tab ${activeTab === 'Phase2' ? 'active' : ''}`}
+                            onClick={() => setActiveTab('Phase2')}
+                        >
+                            Phase 2 — Core
+                        </button>
+                        <button
+                            className={`tab ${activeTab === 'Phase3' ? 'active' : ''}`}
+                            onClick={() => setActiveTab('Phase3')}
+                        >
+                            Phase 3 — Expansion
+                        </button>
+                        <button
+                            className={`tab ${activeTab === 'EpicSummary' ? 'active' : ''}`}
+                            onClick={() => setActiveTab('EpicSummary')}
+                        >
+                            Epic Summary
+                        </button>
+                        <button
+                            className={`tab ${activeTab === 'Dependencies' ? 'active' : ''}`}
+                            onClick={() => setActiveTab('Dependencies')}
+                        >
+                            Dependencies
+                        </button>
+                        <button
+                            className={`tab ${activeTab === 'SprintSizing' ? 'active' : ''}`}
+                            onClick={() => setActiveTab('SprintSizing')}
+                        >
+                            Sprint Sizing
+                        </button>
+                    </div>
+
+                    <div className="content">
+                        {['AllPhases', 'Phase1', 'Phase2', 'Phase3'].includes(activeTab) && (
+                            <>
+                                <div className="filters">
+                                    <span className="filter-label">Filter by Size:</span>
+                                    <div className="filter-buttons">
+                                        {['All', 'S', 'M', 'L', 'XL'].map((size) => (
+                                            <button
+                                                key={size}
+                                                className={`filter-btn ${sizeFilter === size ? 'active' : ''}`}
+                                                onClick={() => setSizeFilter(size)}
+                                            >
+                                                {size}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+                                {phaseEpics.map((epic) => (
+                                    <EpicAccordion
+                                        key={epic.id}
+                                        epic={epic}
+                                        expandedEpics={expandedEpics}
+                                        toggleEpic={toggleEpic}
+                                        sizeFilter={sizeFilter}
+                                    />
+                                ))}
+                            </>
+                        )}
+
+                        {activeTab === 'EpicSummary' && <EpicSummaryTab />}
+                        {activeTab === 'Dependencies' && <DependenciesTab />}
+                        {activeTab === 'SprintSizing' && <SprintSizingTab />}
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(React.createElement(App));
+    </script>
+</body>
+</html>

@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Breakdown — SCT Phase 1</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: #0F172A;
+            color: #F1F5F9;
+            line-height: 1.6;
+        }
+
+        #root {
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #475569;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 20px;
+            margin-bottom: 15px;
+        }
+
+        .header-content h1 {
+            font-size: 2.5em;
+            font-weight: 700;
+            margin-bottom: 5px;
+            color: #F1F5F9;
+        }
+
+        .header-content p {
+            color: #94A3B8;
+            font-size: 1.05em;
+        }
+
+        .header-badges {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .badge-primary {
+            background-color: #3B82F6;
+            color: #F1F5F9;
+        }
+
+        .badge-secondary {
+            background-color: #334155;
+            color: #F1F5F9;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #60A5FA;
+            text-decoration: none;
+            font-size: 0.95em;
+            margin-bottom: 15px;
+            transition: color 0.2s;
+        }
+
+        .back-link:hover {
+            color: #93C5FD;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid #475569;
+        }
+
+        .tab {
+            padding: 12px 16px;
+            background: none;
+            border: none;
+            color: #94A3B8;
+            cursor: pointer;
+            font-size: 0.95em;
+            font-weight: 500;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .tab:hover {
+            color: #F1F5F9;
+            background-color: #1E293B;
+        }
+
+        .tab.active {
+            color: #3B82F6;
+            border-bottom-color: #3B82F6;
+        }
+
+        .tab-content {
+            animation: fadeIn 0.2s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background-color: #1E293B;
+            border: 1px solid #475569;
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: 700;
+            color: #3B82F6;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #94A3B8;
+            font-size: 0.9em;
+        }
+
+        .overview-table {
+            width: 100%;
+            margin-bottom: 25px;
+            border-collapse: collapse;
+        }
+
+        .overview-table th,
+        .overview-table td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid #334155;
+        }
+
+        .overview-table th {
+            background-color: #1E293B;
+            font-weight: 600;
+            color: #F1F5F9;
+        }
+
+        .overview-table tr:hover {
+            background-color: #1E293B;
+        }
+
+        .sprint-section {
+            margin-bottom: 30px;
+        }
+
+        .sprint-header {
+            background-color: #1E293B;
+            border-left: 4px solid #3B82F6;
+            padding: 16px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+
+        .sprint-header h2 {
+            font-size: 1.3em;
+            margin-bottom: 5px;
+            color: #F1F5F9;
+        }
+
+        .sprint-header p {
+            color: #94A3B8;
+            font-size: 0.95em;
+        }
+
+        .epic-section {
+            margin-bottom: 25px;
+        }
+
+        .epic-title {
+            background-color: #334155;
+            padding: 12px 16px;
+            border-radius: 4px;
+            margin-bottom: 12px;
+            font-weight: 600;
+            color: #F1F5F9;
+            border-left: 3px solid #8B5CF6;
+        }
+
+        .story-subsection {
+            margin-bottom: 15px;
+            margin-left: 16px;
+        }
+
+        .story-title {
+            font-size: 0.95em;
+            color: #60A5FA;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+
+        .tasks-table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: #1E293B;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .tasks-table th {
+            background-color: #0F172A;
+            padding: 12px 16px;
+            text-align: left;
+            font-weight: 600;
+            color: #F1F5F9;
+            border-bottom: 1px solid #475569;
+            font-size: 0.85em;
+        }
+
+        .tasks-table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid #334155;
+            font-size: 0.9em;
+        }
+
+        .tasks-table tr:hover {
+            background-color: #334155;
+        }
+
+        .task-id {
+            color: #60A5FA;
+            font-weight: 500;
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 0.85em;
+        }
+
+        .task-description {
+            color: #F1F5F9;
+        }
+
+        .size-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.8em;
+            font-weight: 600;
+            white-space: nowrap;
+            text-align: center;
+            min-width: 40px;
+        }
+
+        .size-s { background-color: #10B981; color: #0F172A; }
+        .size-m { background-color: #F59E0B; color: #0F172A; }
+        .size-l { background-color: #EF4444; color: #F1F5F9; }
+        .size-xl { background-color: #8B5CF6; color: #F1F5F9; }
+
+        .track-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.8em;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .track-be { background-color: #3B82F6; color: #F1F5F9; }
+        .track-fe { background-color: #06B6D4; color: #0F172A; }
+        .track-infra { background-color: #F59E0B; color: #0F172A; }
+        .track-fullstack { background-color: #8B5CF6; color: #F1F5F9; }
+
+        .dependencies {
+            color: #94A3B8;
+            font-size: 0.85em;
+            font-family: 'Monaco', 'Courier New', monospace;
+        }
+
+        .filter-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-label {
+            color: #94A3B8;
+            font-size: 0.9em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filter-button {
+            padding: 6px 12px;
+            border: 1px solid #475569;
+            background-color: #1E293B;
+            color: #F1F5F9;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.2s;
+        }
+
+        .filter-button:hover {
+            background-color: #334155;
+            border-color: #64748B;
+        }
+
+        .filter-button.active {
+            background-color: #3B82F6;
+            border-color: #3B82F6;
+            color: #F1F5F9;
+        }
+
+        .critical-path {
+            background-color: #1E293B;
+            border: 1px solid #475569;
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .path-item {
+            background-color: #0F172A;
+            border-left: 3px solid #3B82F6;
+            padding: 12px 16px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+        }
+
+        .path-item-id {
+            color: #60A5FA;
+            font-weight: 600;
+            font-family: 'Monaco', 'Courier New', monospace;
+            margin-bottom: 5px;
+        }
+
+        .path-item-desc {
+            color: #F1F5F9;
+            font-size: 0.95em;
+        }
+
+        .path-arrow {
+            text-align: center;
+            color: #475569;
+            margin: 10px 0;
+            font-size: 1.5em;
+        }
+
+        .team-table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: #1E293B;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .team-table th {
+            background-color: #0F172A;
+            padding: 12px 16px;
+            text-align: left;
+            font-weight: 600;
+            color: #F1F5F9;
+            border-bottom: 1px solid #475569;
+        }
+
+        .team-table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid #334155;
+        }
+
+        .team-table tr:hover {
+            background-color: #334155;
+        }
+
+        .role-header {
+            font-weight: 600;
+            color: #60A5FA;
+        }
+
+        .sprint-allocation {
+            color: #F1F5F9;
+            font-size: 0.9em;
+            line-height: 1.4;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #94A3B8;
+        }
+
+        .empty-state p {
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        const COLORS = {
+            bg: "#0F172A",
+            surface: "#1E293B",
+            surfaceAlt: "#334155",
+            border: "#475569",
+            accent: "#3B82F6",
+            accentLight: "#60A5FA",
+            green: "#10B981",
+            amber: "#F59E0B",
+            red: "#EF4444",
+            purple: "#8B5CF6",
+            cyan: "#06B6D4",
+            pink: "#EC4899",
+            text: "#F1F5F9",
+            textMuted: "#94A3B8",
+            textDim: "#64748B",
+        };
+
+        // All tasks data from the markdown
+        const allTasks = [
+            // Sprint 1
+            { id: "T-1-01-1", sprint: 1, epic: "E1-01", story: "PostgreSQL database with core schema", desc: "Provision RDS PostgreSQL Multi-AZ instance via Terraform/CloudFormation", size: "M", deps: [], track: "Infra" },
+            { id: "T-1-01-2", sprint: 1, epic: "E1-01", story: "PostgreSQL database with core schema", desc: "Define database schema (all 7 tables + audit table) with Alembic migrations", size: "L", deps: ["T-1-01-1"], track: "BE" },
+            { id: "T-1-01-3", sprint: 1, epic: "E1-01", story: "PostgreSQL database with core schema", desc: "Create SQLAlchemy models and base repository layer (CRUD operations)", size: "L", deps: ["T-1-01-2"], track: "BE" },
+            { id: "T-1-01-4", sprint: 1, epic: "E1-01", story: "PostgreSQL database with core schema", desc: "Write seed data script for development (sample customer, material, tank)", size: "S", deps: ["T-1-01-2"], track: "BE" },
+            { id: "T-1-02-1", sprint: 1, epic: "E1-02", story: "S3 document storage", desc: "Provision S3 bucket with versioning, encryption, and lifecycle rules via IaC", size: "S", deps: [], track: "Infra" },
+            { id: "T-1-02-2", sprint: 1, epic: "E1-02", story: "S3 document storage", desc: "Create S3 service wrapper (upload, download, presigned URL generation)", size: "M", deps: ["T-1-02-1"], track: "BE" },
+            { id: "T-1-03-1", sprint: 1, epic: "E1-03", story: "SQS event queue", desc: "Provision SQS main queue and dead-letter queue via IaC", size: "S", deps: [], track: "Infra" },
+            { id: "T-1-03-2", sprint: 1, epic: "E1-03", story: "SQS event queue", desc: "Create event publisher and consumer base classes with retry logic", size: "M", deps: ["T-1-03-1"], track: "BE" },
+            { id: "T-1-04-1", sprint: 1, epic: "E1-04", story: "FastAPI application on ECS Fargate", desc: "Scaffold FastAPI project with project structure, config, and dependency injection", size: "M", deps: [], track: "BE" },
+            { id: "T-1-04-2", sprint: 1, epic: "E1-04", story: "FastAPI application on ECS Fargate", desc: "Create Dockerfile and ECS Fargate task definition", size: "M", deps: ["T-1-04-1"], track: "Infra" },
+            { id: "T-1-04-3", sprint: 1, epic: "E1-04", story: "FastAPI application on ECS Fargate", desc: "Configure ALB, health check endpoint, structured logging (CloudWatch), and CORS", size: "M", deps: ["T-1-04-2"], track: "Infra" },
+            { id: "T-1-04-4", sprint: 1, epic: "E1-04", story: "FastAPI application on ECS Fargate", desc: "Create base API error handling, request validation, and response envelope", size: "S", deps: ["T-1-04-1"], track: "BE" },
+            { id: "T-1-05-1", sprint: 1, epic: "E1-05", story: "React portal on CloudFront", desc: "Scaffold React app (Vite) with routing, layout shell, and navigation structure", size: "M", deps: [], track: "FE" },
+            { id: "T-1-05-2", sprint: 1, epic: "E1-05", story: "React portal on CloudFront", desc: "Set up CloudFront distribution and S3 static hosting for the portal", size: "M", deps: ["T-1-05-1"], track: "Infra" },
+            { id: "T-1-05-3", sprint: 1, epic: "E1-05", story: "React portal on CloudFront", desc: "Build role-aware route guards (SCT ops, SCT finance, customer)", size: "M", deps: ["T-1-07-2"], track: "FE" },
+            { id: "T-1-06-1", sprint: 1, epic: "E1-06", story: "CI/CD pipeline", desc: "Create GitHub Actions workflow for API: lint, test, build Docker image, push to ECR", size: "L", deps: ["T-1-04-2"], track: "Infra" },
+            { id: "T-1-06-2", sprint: 1, epic: "E1-06", story: "CI/CD pipeline", desc: "Create GitHub Actions workflow for portal: lint, test, build, deploy to S3/CloudFront", size: "M", deps: ["T-1-05-2"], track: "Infra" },
+            { id: "T-1-06-3", sprint: 1, epic: "E1-06", story: "CI/CD pipeline", desc: "Configure staging and production deployment targets with manual approval gate for prod", size: "M", deps: ["T-1-06-1", "T-1-06-2"], track: "Infra" },
+            { id: "T-1-07-1", sprint: 1, epic: "E1-07", story: "Authentication and RBAC", desc: "Configure Auth0/Cognito with SSO connection for SCT staff and email/password for customers", size: "L", deps: [], track: "Infra" },
+            { id: "T-1-07-2", sprint: 1, epic: "E1-07", story: "Authentication and RBAC", desc: "Implement API authentication middleware (JWT validation, role extraction)", size: "M", deps: ["T-1-07-1", "T-1-04-1"], track: "BE" },
+            { id: "T-1-07-3", sprint: 1, epic: "E1-07", story: "Authentication and RBAC", desc: "Implement row-level data filtering — customer users see only their own data on all queries", size: "L", deps: ["T-1-07-2", "T-1-01-3"], track: "BE" },
+            { id: "T-1-07-4", sprint: 1, epic: "E1-07", story: "Authentication and RBAC", desc: "Build login page and auth flow in the portal (login, logout, token refresh)", size: "M", deps: ["T-1-07-1", "T-1-05-1"], track: "FE" },
+            { id: "T-1-08-1", sprint: 1, epic: "E1-08", story: "Audit log", desc: "Create audit log table and append-only insert function (trigger or middleware)", size: "M", deps: ["T-1-01-2"], track: "BE" },
+            { id: "T-1-08-2", sprint: 1, epic: "E1-08", story: "Audit log", desc: "Wire audit logging into the repository layer for all CUD operations", size: "M", deps: ["T-1-08-1", "T-1-01-3"], track: "BE" },
+
+            // Sprint 2
+            { id: "T-2-01-1", sprint: 2, epic: "E2-01", story: "Portal document upload", desc: "Create document upload API endpoint (accepts file, stores in S3, writes metadata to DB)", size: "M", deps: ["T-1-02-2", "T-1-01-3"], track: "BE" },
+            { id: "T-2-01-2", sprint: 2, epic: "E2-01", story: "Portal document upload", desc: "Build document upload UI component with drag-and-drop and progress indicator", size: "M", deps: ["T-1-05-1"], track: "FE" },
+            { id: "T-2-02-1", sprint: 2, epic: "E2-02", story: "Email document ingestion", desc: "Configure SES inbound email receiving to S3 (or use IMAP polling service)", size: "L", deps: ["T-1-02-1"], track: "Infra" },
+            { id: "T-2-02-2", sprint: 2, epic: "E2-02", story: "Email document ingestion", desc: "Build email processing Lambda/service: extract attachments, store in S3, write metadata", size: "M", deps: ["T-2-02-1", "T-2-01-1"], track: "BE" },
+            { id: "T-2-03-1", sprint: 2, epic: "E2-03", story: "S3 file drop ingestion", desc: "Configure S3 event notification to trigger processing on file drop in designated prefix", size: "S", deps: ["T-1-02-1", "T-1-03-1"], track: "Infra" },
+            { id: "T-2-03-2", sprint: 2, epic: "E2-03", story: "S3 file drop ingestion", desc: "Build file drop handler: detect new file, move to processing prefix, create document record", size: "M", deps: ["T-2-03-1"], track: "BE" },
+            { id: "T-2-04-1", sprint: 2, epic: "E2-04", story: "Document classification (Claude API)", desc: "Create Claude API integration service with retry, timeout, and error handling", size: "M", deps: [], track: "BE" },
+            { id: "T-2-04-2", sprint: 2, epic: "E2-04", story: "Document classification (Claude API)", desc: "Build document classification prompt and response parsing (weight cert, BOL, CoA, invoice, contract)", size: "L", deps: ["T-2-04-1"], track: "BE" },
+            { id: "T-2-04-3", sprint: 2, epic: "E2-04", story: "Document classification (Claude API)", desc: "Wire classification into the document ingestion pipeline (runs after upload/email/drop)", size: "S", deps: ["T-2-04-2", "T-2-01-1"], track: "BE" },
+            { id: "T-2-05-1", sprint: 2, epic: "E2-05", story: "Document field extraction (Claude API)", desc: "Build extraction prompts per document type (weight cert, BOL, invoice) with structured output schemas", size: "L", deps: ["T-2-04-1"], track: "BE" },
+            { id: "T-2-05-2", sprint: 2, epic: "E2-05", story: "Document field extraction (Claude API)", desc: "Implement confidence scoring and low-confidence flagging logic", size: "M", deps: ["T-2-05-1"], track: "BE" },
+            { id: "T-2-05-3", sprint: 2, epic: "E2-05", story: "Document field extraction (Claude API)", desc: "Wire extraction into the ingestion pipeline: classify → extract → store structured data", size: "M", deps: ["T-2-05-1", "T-2-04-3"], track: "BE" },
+            { id: "T-2-05-4", sprint: 2, epic: "E2-05", story: "Document field extraction (Claude API)", desc: "Build extraction results API endpoint (returns extracted fields + confidence + original doc link)", size: "S", deps: ["T-2-05-3"], track: "BE" },
+            { id: "T-2-06-1", sprint: 2, epic: "E2-06", story: "Document review UI", desc: "Build side-by-side document review page: PDF viewer on left, editable extracted fields on right", size: "L", deps: ["T-2-05-4"], track: "FE" },
+            { id: "T-2-06-2", sprint: 2, epic: "E2-06", story: "Document review UI", desc: "Build save/confirm flow that commits corrected fields and marks extraction as reviewed", size: "S", deps: ["T-2-06-1"], track: "FE" },
+            { id: "T-2-07-1", sprint: 2, epic: "E2-07", story: "Completeness enforcement", desc: "Implement required-document rules per event type (configurable) and PENDING status logic", size: "M", deps: ["T-1-01-3"], track: "BE" },
+            { id: "T-3-01-1", sprint: 2, epic: "E3-01", story: "Customer CRUD", desc: "Create customer API endpoints (list, create, update, get)", size: "S", deps: ["T-1-01-3", "T-1-07-2"], track: "BE" },
+            { id: "T-3-01-2", sprint: 2, epic: "E3-01", story: "Customer CRUD", desc: "Build customer list page and create/edit form in portal", size: "M", deps: ["T-3-01-1"], track: "FE" },
+            { id: "T-3-02-1", sprint: 2, epic: "E3-02", story: "Contract creation with pricing", desc: "Create contract API endpoints (list, create, update, get) with pricing model JSONB storage", size: "M", deps: ["T-1-01-3"], track: "BE" },
+            { id: "T-3-02-2", sprint: 2, epic: "E3-02", story: "Contract creation with pricing", desc: "Implement active-contract-per-customer-material uniqueness validation", size: "S", deps: ["T-3-02-1"], track: "BE" },
+            { id: "T-3-02-3", sprint: 2, epic: "E3-02", story: "Contract creation with pricing", desc: "Build contract creation form in portal with pricing model configuration (fixed/per-unit)", size: "L", deps: ["T-3-02-1", "T-3-01-2"], track: "FE" },
+            { id: "T-3-03-1", sprint: 2, epic: "E3-03", story: "Tolerance configuration", desc: "Add tolerance fields to contract model with system defaults", size: "S", deps: ["T-3-02-1"], track: "BE" },
+            { id: "T-3-03-2", sprint: 2, epic: "E3-03", story: "Tolerance configuration", desc: "Add tolerance section to contract form with default values and override capability", size: "M", deps: ["T-3-03-1", "T-3-02-3"], track: "FE" },
+            { id: "T-3-04-1", sprint: 2, epic: "E3-04", story: "Bill of materials", desc: "Add BoM JSONB field to contract model with input/output material and yield ratio", size: "S", deps: ["T-3-02-1"], track: "BE" },
+            { id: "T-3-04-2", sprint: 2, epic: "E3-04", story: "Bill of materials", desc: "Add BoM section to contract form (input material, output material, expected yield)", size: "M", deps: ["T-3-04-1", "T-3-02-3"], track: "FE" },
+            { id: "T-3-05-1", sprint: 2, epic: "E3-05", story: "Contract PDF attachment", desc: "Add document attachment to contract (reuse document upload, link to contract record)", size: "M", deps: ["T-2-01-1", "T-3-02-1"], track: "BE" },
+            { id: "T-3-05-2", sprint: 2, epic: "E3-05", story: "Contract PDF attachment", desc: "Show attached PDF on contract detail page with inline viewer", size: "M", deps: ["T-3-05-1"], track: "FE" },
+            { id: "T-5-02-1", sprint: 2, epic: "E5-02", story: "Tank configuration", desc: "Create tank API endpoints (list, create, update, get) with gauge endpoint config", size: "S", deps: ["T-1-01-3"], track: "BE" },
+            { id: "T-5-02-2", sprint: 2, epic: "E5-02", story: "Tank configuration", desc: "Build tank configuration form and list view in portal", size: "M", deps: ["T-5-02-1"], track: "FE" },
+            { id: "T-5-02-3", sprint: 2, epic: "E5-02", story: "Tank configuration", desc: "Add gauge endpoint connectivity test on save (ping the gauge URL/address)", size: "S", deps: ["T-5-02-1"], track: "BE" },
+
+            // Sprint 3
+            { id: "T-5-01-1", sprint: 3, epic: "E5-01", story: "Tank gauge polling service", desc: "Build Modbus/TCP client library for reading tank gauge levels", size: "L", deps: [], track: "BE" },
+            { id: "T-5-01-2", sprint: 3, epic: "E5-01", story: "Tank gauge polling service", desc: "Build REST API client for HTTP-based tank gauges", size: "M", deps: [], track: "BE" },
+            { id: "T-5-01-3", sprint: 3, epic: "E5-01", story: "Tank gauge polling service", desc: "Build polling scheduler (cron-based) that iterates configured tanks and reads levels", size: "M", deps: ["T-5-01-1", "T-5-01-2", "T-5-02-1"], track: "BE" },
+            { id: "T-5-01-4", sprint: 3, epic: "E5-01", story: "Tank gauge polling service", desc: "Store readings (tank ID, timestamp, level, calculated volume) and handle missed readings", size: "M", deps: ["T-5-01-3"], track: "BE" },
+            { id: "T-5-01-5", sprint: 3, epic: "E5-01", story: "Tank gauge polling service", desc: "Deploy polling service as a sidecar or standalone ECS task", size: "S", deps: ["T-5-01-3"], track: "Infra" },
+            { id: "T-5-03-1", sprint: 3, epic: "E5-03", story: "Custody balance tracking", desc: "Implement custody balance calculation service (sum of receipts - batches - shipments per customer/material)", size: "L", deps: ["T-1-01-3"], track: "BE" },
+            { id: "T-5-03-2", sprint: 3, epic: "E5-03", story: "Custody balance tracking", desc: "Create balance API endpoint (current balance per customer per material)", size: "S", deps: ["T-5-03-1"], track: "BE" },
+            { id: "T-5-03-3", sprint: 3, epic: "E5-03", story: "Custody balance tracking", desc: "Add balance integrity check (recalculate from events, compare to running total)", size: "M", deps: ["T-5-03-1"], track: "BE" },
+            { id: "T-5-04-1", sprint: 3, epic: "E5-04", story: "Customer live balance dashboard", desc: "Build live balance dashboard widget showing current qty per material with auto-refresh", size: "M", deps: ["T-5-03-2"], track: "FE" },
+            { id: "T-5-05-1", sprint: 3, epic: "E5-05", story: "Unexpected drop alerts", desc: "Implement drop detection logic: flag when gauge drops > threshold without matching event", size: "M", deps: ["T-5-01-4", "T-5-03-1"], track: "BE" },
+            { id: "T-4-01-1", sprint: 3, epic: "E4-01", story: "Receipt entry", desc: "Create receipt API endpoint (creates CustodyEvent type=receipt) with validation", size: "M", deps: ["T-1-01-3"], track: "BE" },
+            { id: "T-4-01-2", sprint: 3, epic: "E4-01", story: "Receipt entry", desc: "Build receipt entry form in portal (material, customer, carrier, vehicle, qty)", size: "M", deps: ["T-4-01-1"], track: "FE" },
+            { id: "T-4-02-1", sprint: 3, epic: "E4-02", story: "Auto-populate receipt from extracted weight cert", desc: "Wire document extraction output to receipt creation: on weight cert extraction complete, create/update receipt with extracted fields", size: "L", deps: ["T-2-05-3", "T-4-01-1"], track: "BE" },
+            { id: "T-4-02-2", sprint: 3, epic: "E4-02", story: "Auto-populate receipt from extracted weight cert", desc: "Link document record to receipt CustodyEvent", size: "S", deps: ["T-4-02-1"], track: "BE" },
+            { id: "T-4-03-1", sprint: 3, epic: "E4-03", story: "Tank gauge reading at receipt", desc: "On receipt creation, capture current tank gauge reading and store alongside weight cert qty", size: "M", deps: ["T-5-01-4", "T-4-01-1"], track: "BE" },
+            { id: "T-4-04-1", sprint: 3, epic: "E4-04", story: "Receipt variance reconciliation", desc: "Build reconciliation engine base: rule interface, result writer, contract tolerance lookup", size: "L", deps: ["T-1-01-3", "T-3-02-1"], track: "BE" },
+            { id: "T-4-04-2", sprint: 3, epic: "E4-04", story: "Receipt variance reconciliation", desc: "Implement receipt variance rule (weight cert qty vs. tank gauge qty, evaluate against tolerance)", size: "M", deps: ["T-4-04-1"], track: "BE" },
+            { id: "T-4-04-3", sprint: 3, epic: "E4-04", story: "Receipt variance reconciliation", desc: "Wire reconciliation to run automatically on receipt event creation (via SQS consumer)", size: "M", deps: ["T-4-04-2", "T-1-03-2"], track: "BE" },
+            { id: "T-4-05-1", sprint: 3, epic: "E4-05", story: "Receipt detail view", desc: "Build receipt detail page showing both quantities, variance, recon result, and linked document", size: "L", deps: ["T-4-01-2", "T-4-04-2"], track: "FE" },
+            { id: "T-4-06-1", sprint: 3, epic: "E4-06", story: "Receipt flag resolution", desc: "Create resolution API endpoint (add resolution note to flagged ReconciliationResult)", size: "S", deps: ["T-4-04-1"], track: "BE" },
+            { id: "T-4-06-2", sprint: 3, epic: "E4-06", story: "Receipt flag resolution", desc: "Add resolve button and resolution note form to receipt detail page", size: "M", deps: ["T-4-06-1", "T-4-05-1"], track: "FE" },
+
+            // Sprint 4
+            { id: "T-6-01-1", sprint: 4, epic: "E6-01", story: "Shipment entry", desc: "Create shipment API endpoint (creates CustodyEvent type=shipment, adjusts custody balance)", size: "M", deps: ["T-5-03-1", "T-1-01-3"], track: "BE" },
+            { id: "T-6-01-2", sprint: 4, epic: "E6-01", story: "Shipment entry", desc: "Build shipment entry form in portal", size: "M", deps: ["T-6-01-1"], track: "FE" },
+            { id: "T-6-02-1", sprint: 4, epic: "E6-02", story: "Auto-populate shipment from BOL", desc: "Wire BOL extraction output to shipment creation (same pattern as receipt/weight cert)", size: "M", deps: ["T-2-05-3", "T-6-01-1"], track: "BE" },
+            { id: "T-6-02-2", sprint: 4, epic: "E6-02", story: "Auto-populate shipment from BOL", desc: "Link BOL document record to shipment CustodyEvent", size: "S", deps: ["T-6-02-1"], track: "BE" },
+            { id: "T-6-03-1", sprint: 4, epic: "E6-03", story: "Shipment reconciliation", desc: "Implement shipped-vs-ordered quantity reconciliation rule", size: "M", deps: ["T-4-04-1"], track: "BE" },
+            { id: "T-6-03-2", sprint: 4, epic: "E6-03", story: "Shipment reconciliation", desc: "Wire shipment reconciliation to run on shipment event creation", size: "S", deps: ["T-6-03-1"], track: "BE" },
+            { id: "T-6-04-1", sprint: 4, epic: "E6-04", story: "Shipment list view", desc: "Build shipment list page with filters (date, material, carrier) and detail view with linked BOL", size: "M", deps: ["T-6-01-1"], track: "FE" },
+            { id: "T-7-01-1", sprint: 4, epic: "E7-01", story: "Invoice entry", desc: "Create invoice API endpoint (creates CustodyEvent type=invoice with line items JSONB)", size: "M", deps: ["T-1-01-3"], track: "BE" },
+            { id: "T-7-01-2", sprint: 4, epic: "E7-01", story: "Invoice entry", desc: "Build invoice entry form in portal (vendor ref, line items, total, billing period)", size: "L", deps: ["T-7-01-1"], track: "FE" },
+            { id: "T-7-02-1", sprint: 4, epic: "E7-02", story: "Invoice rate validation", desc: "Implement invoice rate reconciliation rule (invoiced rate vs. contract rate, exact match)", size: "M", deps: ["T-4-04-1", "T-3-02-1"], track: "BE" },
+            { id: "T-7-02-2", sprint: 4, epic: "E7-02", story: "Invoice rate validation", desc: "Wire rate validation to run on invoice event creation", size: "S", deps: ["T-7-02-1"], track: "BE" },
+            { id: "T-7-03-1", sprint: 4, epic: "E7-03", story: "Invoice volume validation", desc: "Build billing period volume aggregation (sum shipment quantities in the period)", size: "M", deps: ["T-6-01-1"], track: "BE" },
+            { id: "T-7-03-2", sprint: 4, epic: "E7-03", story: "Invoice volume validation", desc: "Implement invoice volume reconciliation rule (invoiced qty vs. aggregated qty, tolerance)", size: "M", deps: ["T-7-03-1", "T-4-04-1"], track: "BE" },
+            { id: "T-7-03-3", sprint: 4, epic: "E7-03", story: "Invoice volume validation", desc: "Wire volume validation to run on invoice event creation", size: "S", deps: ["T-7-03-2"], track: "BE" },
+            { id: "T-7-04-1", sprint: 4, epic: "E7-04", story: "Duplicate invoice detection", desc: "Implement duplicate detection rule (match invoice ref + vendor + amount + date against history)", size: "M", deps: ["T-4-04-1"], track: "BE" },
+            { id: "T-7-04-2", sprint: 4, epic: "E7-04", story: "Duplicate invoice detection", desc: "Wire duplicate check to run on invoice creation, block duplicates with FAIL status", size: "S", deps: ["T-7-04-1"], track: "BE" },
+            { id: "T-7-05-1", sprint: 4, epic: "E7-05", story: "Invoice validation queue", desc: "Create invoice validation queue API (list flagged invoices with reconciliation details)", size: "M", deps: ["T-7-01-1", "T-7-02-1"], track: "BE" },
+            { id: "T-7-05-2", sprint: 4, epic: "E7-05", story: "Invoice validation queue", desc: "Build invoice validation queue page: list with status badges, click-through to detail with recon results", size: "L", deps: ["T-7-05-1"], track: "FE" },
+            { id: "T-7-05-3", sprint: 4, epic: "E7-05", story: "Invoice validation queue", desc: "Add approve/reject buttons with confirmation dialog, record action in audit log", size: "M", deps: ["T-7-05-2"], track: "FE" },
+            { id: "T-7-06-1", sprint: 4, epic: "E7-06", story: "Invoice override flow", desc: "Implement override logic: FAIL invoices require resolution note to approve", size: "M", deps: ["T-7-05-1"], track: "BE" },
+            { id: "T-7-06-2", sprint: 4, epic: "E7-06", story: "Invoice override flow", desc: "Build override modal in portal: require resolution note, warn about FAIL status, log override", size: "M", deps: ["T-7-06-1", "T-7-05-2"], track: "FE" },
+
+            // Sprint 5
+            { id: "T-8-01-1", sprint: 5, epic: "E8-01", story: "SCT operations dashboard", desc: "Create dashboard summary API (counts: open receipts, pending recons, flagged invoices, active customers)", size: "M", deps: ["T-4-01-1", "T-7-01-1"], track: "BE" },
+            { id: "T-8-01-2", sprint: 5, epic: "E8-01", story: "SCT operations dashboard", desc: "Build SCT ops dashboard with summary cards and click-through to detail views", size: "L", deps: ["T-8-01-1"], track: "FE" },
+            { id: "T-8-02-1", sprint: 5, epic: "E8-02", story: "Customer dashboard", desc: "Create customer-scoped dashboard API (own balances, recent receipts, shipments, invoice statuses)", size: "M", deps: ["T-5-03-2", "T-1-07-3"], track: "BE" },
+            { id: "T-8-02-2", sprint: 5, epic: "E8-02", story: "Customer dashboard", desc: "Build customer dashboard with live balances, recent activity, and invoice status widgets", size: "L", deps: ["T-8-02-1", "T-5-04-1"], track: "FE" },
+            { id: "T-8-03-1", sprint: 5, epic: "E8-03", story: "Receipt list view", desc: "Create receipt list API with filtering (date range, material, customer, recon status) and pagination", size: "M", deps: ["T-4-01-1"], track: "BE" },
+            { id: "T-8-03-2", sprint: 5, epic: "E8-03", story: "Receipt list view", desc: "Build receipt list page with filter controls, status badges, and pagination", size: "M", deps: ["T-8-03-1"], track: "FE" },
+            { id: "T-8-04-1", sprint: 5, epic: "E8-04", story: "Invoice list view", desc: "Create invoice list API with filtering (date range, customer, validation status)", size: "S", deps: ["T-7-01-1"], track: "BE" },
+            { id: "T-8-04-2", sprint: 5, epic: "E8-04", story: "Invoice list view", desc: "Build invoice list page with filter controls and status badges (green/amber/red)", size: "M", deps: ["T-8-04-1"], track: "FE" },
+            { id: "T-8-05-1", sprint: 5, epic: "E8-05", story: "Shipment list view", desc: "Build shipment list page with filters if not already complete from E6-04 (enhance as needed)", size: "S", deps: ["T-6-04-1"], track: "FE" },
+            { id: "T-8-06-1", sprint: 5, epic: "E8-06", story: "User management", desc: "Create user management API (invite, deactivate, list, assign to customer)", size: "M", deps: ["T-1-07-1"], track: "BE" },
+            { id: "T-8-06-2", sprint: 5, epic: "E8-06", story: "User management", desc: "Build user management page: invite form (sends email), user list, deactivate toggle", size: "M", deps: ["T-8-06-1"], track: "FE" },
+            { id: "T-8-07-1", sprint: 5, epic: "E8-07", story: "Plain-language reconciliation results", desc: "Create reconciliation result formatter service that produces human-readable descriptions per rule type", size: "L", deps: ["T-4-04-1"], track: "BE" },
+            { id: "T-8-07-2", sprint: 5, epic: "E8-07", story: "Plain-language reconciliation results", desc: "Build reusable ReconciliationResult UI component with plain-language text, color coding, and expand/collapse for details", size: "L", deps: ["T-8-07-1"], track: "FE" },
+            { id: "T-8-07-3", sprint: 5, epic: "E8-07", story: "Plain-language reconciliation results", desc: "Replace all existing recon result displays across portal with the new component", size: "M", deps: ["T-8-07-2"], track: "FE" },
+            { id: "T-8-07-4", sprint: 5, epic: "E8-07", story: "Plain-language reconciliation results", desc: "User test with a representative SCT operator — iterate on language clarity", size: "S", deps: ["T-8-07-3"], track: "FE" },
+
+            // Sprint 6
+            { id: "T-9-01-1", sprint: 6, epic: "E9-01", story: "Reconciliation flag email", desc: "Create email template for reconciliation FLAG/FAIL notifications (event, rule, variance)", size: "M", deps: [], track: "BE" },
+            { id: "T-9-01-2", sprint: 6, epic: "E9-01", story: "Reconciliation flag email", desc: "Build notification dispatch service: on ReconciliationResult FLAG/FAIL, look up recipients, send email via SES", size: "L", deps: ["T-9-01-1", "T-9-04-1", "T-9-03-1"], track: "BE" },
+            { id: "T-9-01-3", sprint: 6, epic: "E9-01", story: "Reconciliation flag email", desc: "Wire notification dispatch into the reconciliation pipeline (SQS consumer)", size: "S", deps: ["T-9-01-2"], track: "BE" },
+            { id: "T-9-02-1", sprint: 6, epic: "E9-02", story: "Missing document email", desc: "Create email template for PENDING/completeness hold notifications", size: "S", deps: [], track: "BE" },
+            { id: "T-9-02-2", sprint: 6, epic: "E9-02", story: "Missing document email", desc: "Wire completeness-hold notification into the PENDING status transition", size: "M", deps: ["T-9-02-1", "T-2-07-1", "T-9-01-2"], track: "BE" },
+            { id: "T-9-03-1", sprint: 6, epic: "E9-03", story: "Notification recipient configuration", desc: "Create notification config API (recipient list per rule type: ops, finance, customer)", size: "M", deps: ["T-1-01-3"], track: "BE" },
+            { id: "T-9-03-2", sprint: 6, epic: "E9-03", story: "Notification recipient configuration", desc: "Build notification configuration UI in portal settings", size: "M", deps: ["T-9-03-1"], track: "FE" },
+            { id: "T-9-04-1", sprint: 6, epic: "E9-04", story: "SES setup", desc: "Configure AWS SES with verified domain, sending identity, bounce/complaint handling", size: "M", deps: [], track: "Infra" },
+            { id: "T-PLT-01", sprint: 6, epic: "Pilot", story: "Pilot Onboarding & Polish", desc: "Onboard pilot customer: create customer record, contract, configure tolerances, set up portal users", size: "M", deps: [], track: "Full-stack" },
+            { id: "T-PLT-02", sprint: 6, epic: "Pilot", story: "Pilot Onboarding & Polish", desc: "Configure tank gauges for pilot facility — verify readings flowing", size: "M", deps: [], track: "Full-stack" },
+            { id: "T-PLT-03", sprint: 6, epic: "Pilot", story: "Pilot Onboarding & Polish", desc: "End-to-end smoke test: receipt → storage → shipment → invoice → reconciliation → notification", size: "L", deps: [], track: "Full-stack" },
+            { id: "T-PLT-04", sprint: 6, epic: "Pilot", story: "Pilot Onboarding & Polish", desc: "Bug fix and UI polish sprint — address issues found in smoke test and user testing", size: "L", deps: ["T-PLT-03"], track: "Full-stack" },
+            { id: "T-PLT-05", sprint: 6, epic: "Pilot", story: "Pilot Onboarding & Polish", desc: "Write pilot runbook: operational procedures, troubleshooting, monitoring dashboards", size: "M", deps: ["T-PLT-03"], track: "Full-stack" },
+        ];
+
+        const sprintPlans = [
+            { num: 1, weeks: "1–2", focus: "Infrastructure, CI/CD, auth, database", deliverable: "API and portal running in staging with login" },
+            { num: 2, weeks: "3–4", focus: "Document upload, AI extraction, contracts, tank config", deliverable: "Documents uploadable, contracts creatable, tanks configured" },
+            { num: 3, weeks: "5–6", focus: "Tank gauge polling, receipts, receipt reconciliation", deliverable: "First receipt reconciled end-to-end" },
+            { num: 4, weeks: "7–8", focus: "Shipments, invoice entry, invoice reconciliation", deliverable: "First invoice auto-validated" },
+            { num: 5, weeks: "9–10", focus: "Portal dashboards, list views, plain-language results", deliverable: "Customer portal usable for first pilot customer" },
+            { num: 6, weeks: "11–12", focus: "Notifications, polish, bug fixes, pilot onboarding", deliverable: "Pilot customer live, email alerts flowing" },
+        ];
+
+        const criticalPathTasks = [
+            { id: "T-1-01-1", desc: "DB provision" },
+            { id: "T-1-01-2", desc: "Schema" },
+            { id: "T-1-01-3", desc: "Models + repo layer" },
+            { id: "T-3-02-1", desc: "Contract API" },
+            { id: "T-4-04-1", desc: "Reconciliation engine base" },
+            { id: "T-4-04-2", desc: "Receipt variance rule" },
+            { id: "T-7-02-1", desc: "Invoice rate rule" },
+            { id: "T-7-05-1", desc: "Validation queue API" },
+            { id: "T-7-05-2", desc: "Validation queue UI" },
+            { id: "T-PLT-03", desc: "End-to-end smoke test" },
+        ];
+
+        const teamAllocation = [
+            { role: "Backend Engineer 1", s1s2: "DB, API scaffold, auth middleware, audit log", s3s4: "Reconciliation engine, receipt/invoice rules", s5s6: "Notification service, result formatter" },
+            { role: "Backend Engineer 2", s1s2: "S3/SQS setup, document ingestion pipeline", s3s4: "Tank gauge polling, custody balance, shipment recon", s5s6: "Pilot onboarding, bug fixes" },
+            { role: "Full-stack / FE Engineer", s1s2: "React scaffold, login flow, route guards", s3s4: "Document review UI, receipt/shipment forms", s5s6: "Dashboards, list views, plain-language results" },
+            { role: "Infra / DevOps (part-time or shared)", s1s2: "IaC for all AWS resources, CI/CD, CloudFront", s3s4: "ECS deployment tuning, email ingestion config", s5s6: "SES config, monitoring, runbook" },
+        ];
+
+        function App() {
+            const [activeTab, setActiveTab] = useState("overview");
+            const [trackFilter, setTrackFilter] = useState("All");
+
+            const getSizeClass = (size) => `size-${size.toLowerCase()}`;
+            const getTrackClass = (track) => {
+                const map = { "BE": "track-be", "FE": "track-fe", "Infra": "track-infra", "Full-stack": "track-fullstack" };
+                return map[track] || "track-be";
+            };
+
+            const getFilteredTasks = (sprintNum) => {
+                return allTasks.filter(t => t.sprint === sprintNum && (trackFilter === "All" || t.track === trackFilter));
+            };
+
+            const getSummaryStats = () => {
+                const counts = { S: 0, M: 0, L: 0, XL: 0 };
+                const trackCounts = { BE: 0, FE: 0, Infra: 0, "Full-stack": 0 };
+                allTasks.forEach(t => {
+                    counts[t.size]++;
+                    trackCounts[t.track]++;
+                });
+                return { counts, trackCounts };
+            };
+
+            const stats = getSummaryStats();
+
+            return (
+                <div className="container">
+                    <div className="header">
+                        <a href="index.html" className="back-link">← Back to Index</a>
+                        <div className="header-top">
+                            <div className="header-content">
+                                <h1>Task Breakdown — Phase 1</h1>
+                                <p>Customer Material Custody Platform</p>
+                            </div>
+                            <div className="header-badges">
+                                <span className="badge badge-primary">133 Total Tasks</span>
+                                <span className="badge badge-secondary">6 Sprints</span>
+                                <span className="badge badge-secondary">12 Weeks</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="tabs">
+                        {["Overview", "Sprint 1", "Sprint 2", "Sprint 3", "Sprint 4", "Sprint 5", "Sprint 6", "Critical Path", "Team Allocation"].map(tab => (
+                            <button key={tab} className={`tab ${activeTab === tab.toLowerCase().replace(" ", "-") ? "active" : ""}`}
+                                onClick={() => setActiveTab(tab.toLowerCase().replace(" ", "-"))}>
+                                {tab}
+                            </button>
+                        ))}
+                    </div>
+
+                    <div className="tab-content">
+                        {activeTab === "overview" && (
+                            <div>
+                                <h2 style={{ marginBottom: "20px", fontSize: "1.3em" }}>Sprint Plan Overview</h2>
+                                <table className="overview-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Sprint</th>
+                                            <th>Weeks</th>
+                                            <th>Focus</th>
+                                            <th>Key Deliverable</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {sprintPlans.map(plan => (
+                                            <tr key={plan.num}>
+                                                <td style={{ fontWeight: "600", color: COLORS.accent }}>Sprint {plan.num}</td>
+                                                <td>{plan.weeks}</td>
+                                                <td>{plan.focus}</td>
+                                                <td>{plan.deliverable}</td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+
+                                <h2 style={{ marginBottom: "20px", fontSize: "1.3em", marginTop: "30px" }}>Task Distribution by Track</h2>
+                                <div className="stats-bar">
+                                    <div className="stat-card">
+                                        <div className="stat-number" style={{ color: COLORS.accent }}>133</div>
+                                        <div className="stat-label">Total Tasks</div>
+                                    </div>
+                                    <div className="stat-card">
+                                        <div className="stat-number" style={{ color: COLORS.accent }}>76</div>
+                                        <div className="stat-label">Backend (BE)</div>
+                                    </div>
+                                    <div className="stat-card">
+                                        <div className="stat-number" style={{ color: COLORS.cyan }}>38</div>
+                                        <div className="stat-label">Frontend (FE)</div>
+                                    </div>
+                                    <div className="stat-card">
+                                        <div className="stat-number" style={{ color: COLORS.amber }}>15</div>
+                                        <div className="stat-label">Infrastructure</div>
+                                    </div>
+                                    <div className="stat-card">
+                                        <div className="stat-number" style={{ color: COLORS.purple }}>4</div>
+                                        <div className="stat-label">Full-stack</div>
+                                    </div>
+                                </div>
+
+                                <h2 style={{ marginBottom: "20px", fontSize: "1.3em", marginTop: "30px" }}>Tasks by Size</h2>
+                                <div className="stats-bar">
+                                    <div className="stat-card">
+                                        <div className="stat-number" style={{ color: COLORS.green }}>S</div>
+                                        <div className="stat-label">{stats.counts.S} Small Tasks</div>
+                                    </div>
+                                    <div className="stat-card">
+                                        <div className="stat-number" style={{ color: COLORS.amber }}>M</div>
+                                        <div className="stat-label">{stats.counts.M} Medium Tasks</div>
+                                    </div>
+                                    <div className="stat-card">
+                                        <div className="stat-number" style={{ color: COLORS.red }}>L</div>
+                                        <div className="stat-label">{stats.counts.L} Large Tasks</div>
+                                    </div>
+                                    <div className="stat-card">
+                                        <div className="stat-number" style={{ color: COLORS.purple }}>XL</div>
+                                        <div className="stat-label">{stats.counts.XL} Extra-Large Tasks</div>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {["sprint-1", "sprint-2", "sprint-3", "sprint-4", "sprint-5", "sprint-6"].includes(activeTab) && (
+                            <div>
+                                {(() => {
+                                    const sprintNum = parseInt(activeTab.replace("sprint-", ""));
+                                    const sprintPlan = sprintPlans.find(p => p.num === sprintNum);
+                                    const sprintTasks = allTasks.filter(t => t.sprint === sprintNum);
+                                    const groupedByEpic = {};
+                                    sprintTasks.forEach(t => {
+                                        if (!groupedByEpic[t.epic]) groupedByEpic[t.epic] = [];
+                                        groupedByEpic[t.epic].push(t);
+                                    });
+
+                                    return (
+                                        <>
+                                            <div className="sprint-header">
+                                                <h2>Sprint {sprintNum} — {sprintPlan.focus.split(",")[0]}</h2>
+                                                <p>{sprintPlan.deliverable}</p>
+                                            </div>
+
+                                            <div className="filter-controls">
+                                                <span className="filter-label">Filter by Track:</span>
+                                                {["All", "BE", "FE", "Infra", "Full-stack"].map(track => (
+                                                    <button key={track} className={`filter-button ${trackFilter === track ? "active" : ""}`}
+                                                        onClick={() => setTrackFilter(track)}>
+                                                        {track}
+                                                    </button>
+                                                ))}
+                                            </div>
+
+                                            {Object.entries(groupedByEpic).map(([epic, tasks]) => {
+                                                const groupedByStory = {};
+                                                tasks.forEach(t => {
+                                                    if (!groupedByStory[t.story]) groupedByStory[t.story] = [];
+                                                    groupedByStory[t.story].push(t);
+                                                });
+
+                                                const filteredTasks = trackFilter === "All" ? tasks : tasks.filter(t => t.track === trackFilter);
+                                                if (filteredTasks.length === 0) return null;
+
+                                                return (
+                                                    <div key={epic} className="epic-section">
+                                                        <div className="epic-title">{epic}</div>
+                                                        {Object.entries(groupedByStory).map(([story, storyTasks]) => {
+                                                            const filteredStoryTasks = trackFilter === "All" ? storyTasks : storyTasks.filter(t => t.track === trackFilter);
+                                                            if (filteredStoryTasks.length === 0) return null;
+
+                                                            return (
+                                                                <div key={story} className="story-subsection">
+                                                                    <div className="story-title">{story}</div>
+                                                                    <table className="tasks-table">
+                                                                        <thead>
+                                                                            <tr>
+                                                                                <th>Task ID</th>
+                                                                                <th>Task</th>
+                                                                                <th>Size</th>
+                                                                                <th>Dependencies</th>
+                                                                                <th>Track</th>
+                                                                            </tr>
+                                                                        </thead>
+                                                                        <tbody>
+                                                                            {filteredStoryTasks.map(task => (
+                                                                                <tr key={task.id}>
+                                                                                    <td className="task-id">{task.id}</td>
+                                                                                    <td className="task-description">{task.desc}</td>
+                                                                                    <td><span className={`size-badge ${getSizeClass(task.size)}`}>{task.size}</span></td>
+                                                                                    <td className="dependencies">{task.deps.length > 0 ? task.deps.join(", ") : "—"}</td>
+                                                                                    <td><span className={`track-badge ${getTrackClass(task.track)}`}>{task.track}</span></td>
+                                                                                </tr>
+                                                                            ))}
+                                                                        </tbody>
+                                                                    </table>
+                                                                </div>
+                                                            );
+                                                        })}
+                                                    </div>
+                                                );
+                                            })}
+                                        </>
+                                    );
+                                })()}
+                            </div>
+                        )}
+
+                        {activeTab === "critical-path" && (
+                            <div>
+                                <h2 style={{ marginBottom: "20px", fontSize: "1.3em" }}>Critical Path</h2>
+                                <p style={{ marginBottom: "20px", color: COLORS.textMuted }}>The longest dependency chain through the project — 10 sequential tasks across 6 sprints. Any delay on these tasks delays the entire pilot.</p>
+                                <div className="critical-path">
+                                    {criticalPathTasks.map((task, idx) => (
+                                        <React.Fragment key={task.id}>
+                                            <div className="path-item">
+                                                <div className="path-item-id">{task.id}</div>
+                                                <div className="path-item-desc">{task.desc}</div>
+                                            </div>
+                                            {idx < criticalPathTasks.length - 1 && <div className="path-arrow">↓</div>}
+                                        </React.Fragment>
+                                    ))}
+                                </div>
+                                <p style={{ marginTop: "20px", padding: "16px", backgroundColor: COLORS.surface, borderRadius: "6px", borderLeft: `3px solid ${COLORS.accent}` }}>
+                                    <strong>Key Insight:</strong> The reconciliation engine base (T-4-04-1) is the most critical task — it's the foundation for all reconciliation rules and directly impacts invoice validation and pilot readiness.
+                                </p>
+                            </div>
+                        )}
+
+                        {activeTab === "team-allocation" && (
+                            <div>
+                                <h2 style={{ marginBottom: "20px", fontSize: "1.3em" }}>Team Allocation Suggestion</h2>
+                                <p style={{ marginBottom: "20px", color: COLORS.textMuted }}>For a 3–4 person team across 6 sprints:</p>
+                                <table className="team-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Role</th>
+                                            <th>Sprints 1–2</th>
+                                            <th>Sprints 3–4</th>
+                                            <th>Sprints 5–6</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {teamAllocation.map((member, idx) => (
+                                            <tr key={idx}>
+                                                <td><span className="role-header">{member.role}</span></td>
+                                                <td className="sprint-allocation">{member.s1s2}</td>
+                                                <td className="sprint-allocation">{member.s3s4}</td>
+                                                <td className="sprint-allocation">{member.s5s6}</td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(React.createElement(App));
+    </script>
+</body>
+</html>
