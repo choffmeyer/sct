@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SCT Custody Platform — High-Level Design v2</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <script type="text/babel" data-type="module">
+        const { useState } = React;
+
+        // ─── Colors ───
+        const C = {
+          bg: "#0F172A", surface: "#1E293B", surfaceAlt: "#334155", border: "#475569",
+          accent: "#3B82F6", accentLight: "#60A5FA", green: "#10B981", amber: "#F59E0B",
+          red: "#EF4444", purple: "#8B5CF6", cyan: "#06B6D4", pink: "#EC4899",
+          text: "#F1F5F9", textMuted: "#94A3B8", textDim: "#64748B",
+        };
+
+        const Badge = ({ color, children }) => (
+          <span style={{ background: color + "22", color, padding: "2px 10px", borderRadius: 12, fontSize: 11, fontWeight: 600 }}>{children}</span>
+        );
+
+        const Card = ({ title, subtitle, color = C.accent, children, style }) => (
+          <div style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 12, padding: 20, borderTop: `3px solid ${color}`, ...style }}>
+            {title && <div style={{ marginBottom: 12 }}><div style={{ color: C.text, fontWeight: 700, fontSize: 15 }}>{title}</div>{subtitle && <div style={{ color: C.textMuted, fontSize: 12, marginTop: 2 }}>{subtitle}</div>}</div>}
+            {children}
+          </div>
+        );
+
+        const SectionTitle = ({ icon, children }) => (
+          <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 20 }}>
+            <span style={{ fontSize: 22 }}>{icon}</span>
+            <h2 style={{ color: C.text, fontSize: 20, fontWeight: 700, margin: 0 }}>{children}</h2>
+          </div>
+        );
+
+        // ─── Comparison Banner ───
+        function VersionBanner() {
+          return (
+            <div style={{ background: C.amber + "15", border: `1px solid ${C.amber}40`, borderRadius: 10, padding: 16, marginBottom: 24 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
+                <Badge color={C.amber}>V2 CHANGES</Badge>
+                <span style={{ color: C.text, fontWeight: 700, fontSize: 14 }}>What's different from v1</span>
+              </div>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 10 }}>
+                {[
+                  { v1: "Multi-tenant SaaS", v2: "Single-tenant, SCT-only", icon: "🏢" },
+                  { v1: "12 AWS services", v2: "5 core services", icon: "☁️" },
+                  { v1: "12 data entities", v2: "7 core tables", icon: "🗂️" },
+                  { v1: "Schema-level tenant isolation", v2: "Single database, simple RBAC", icon: "🔒" },
+                  { v1: "SageMaker ML pipeline", v2: "Claude API calls + simple stats", icon: "🤖" },
+                  { v1: "Airflow DAG orchestration", v2: "Cron jobs + SQS triggers", icon: "🔄" },
+                ].map((d) => (
+                  <div key={d.v1} style={{ background: C.surfaceAlt, borderRadius: 8, padding: 10, fontSize: 11 }}>
+                    <div>{d.icon}</div>
+                    <div style={{ color: C.red, textDecoration: "line-through", marginTop: 4 }}>{d.v1}</div>
+                    <div style={{ color: C.green, fontWeight: 700, marginTop: 2 }}>{d.v2}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          );
+        }
+
+        // ─── TAB 1: Architecture Overview ───
+        function Architecture() {
+          return (
+            <div>
+              <SectionTitle icon="🏗️">Simplified Architecture</SectionTitle>
+              <VersionBanner />
+              <p style={{ color: C.textMuted, fontSize: 13, marginBottom: 24, lineHeight: 1.6 }}>
+                A <strong style={{ color: C.text }}>single-tenant application built for SCT</strong>. Three layers:
+                data comes in through connectors, the reconciliation engine evaluates it against contracts, and
+                the portal shows results to SCT staff and their customers. No multi-tenancy overhead, no ML
+                training infrastructure — just a straightforward web application with an API layer.
+              </p>
+
+              {/* Simplified Stack */}
+              <Card title="The Stack" subtitle="What gets built" color={C.accent} style={{ marginBottom: 20 }}>
+                <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+                  {/* Users */}
+                  <div>
+                    <div style={{ color: C.textDim, fontSize: 10, fontWeight: 700, textTransform: "uppercase", marginBottom: 8 }}>Users</div>
+                    <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+                      {[
+                        { label: "SCT Operations", desc: "Manages facilities, tanks, batches", color: C.green },
+                        { label: "SCT Finance", desc: "Reviews invoices, approves/rejects", color: C.accent },
+                        { label: "Customer Portal", desc: "Views own inventory & reconciliation", color: C.purple },
+                      ].map((u) => (
+                        <div key={u.label} style={{ background: u.color + "15", border: `1px solid ${u.color}40`, borderRadius: 8, padding: "10px 16px", flex: 1, minWidth: 160 }}>
+                          <div style={{ color: u.color, fontWeight: 700, fontSize: 12 }}>{u.label}</div>
+                          <div style={{ color: C.textMuted, fontSize: 11, marginTop: 4 }}>{u.desc}</div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Frontend */}
+                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                    <div style={{ flex: 1, height: 1, background: C.border }} />
+                    <span style={{ color: C.textDim, fontSize: 10, fontWeight: 700 }}>REACT FRONTEND</span>
+                    <div style={{ flex: 1, height: 1, background: C.border }} />
+                  </div>
+
+                  <div style={{ background: C.cyan + "12", border: `1px solid ${C.cyan}30`, borderRadius: 10, padding: 14 }}>
+                    <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+                      {["Dashboard (live tank balances)", "Receipts & Shipments", "Batch / Yield Tracking", "Invoice Validation Queue", "Contract Management", "Alerts & Notifications"].map((p) => (
+                        <div key={p} style={{ background: C.surface, borderRadius: 6, padding: "6px 12px", fontSize: 11, color: C.text }}>{p}</div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* API */}
+                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                    <div style={{ flex: 1, height: 1, background: C.border }} />
+                    <span style={{ color: C.textDim, fontSize: 10, fontWeight: 700 }}>REST API (Python / FastAPI)</span>
+                    <div style={{ flex: 1, height: 1, background: C.border }} />
+                  </div>
+
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 10 }}>
+                    {[
+                      { name: "Ingestion Service", desc: "Receives data from connectors, validates, stores", color: C.green },
+                      { name: "Reconciliation Service", desc: "Evaluates events against contract rules", color: C.accent },
+                      { name: "Document Service", desc: "OCR + Claude API for document parsing", color: C.purple },
+                      { name: "Notification Service", desc: "Email alerts for variances and approvals", color: C.pink },
+                    ].map((s) => (
+                      <div key={s.name} style={{ background: s.color + "12", border: `1px solid ${s.color}30`, borderRadius: 8, padding: 12 }}>
+                        <div style={{ color: s.color, fontWeight: 700, fontSize: 12 }}>{s.name}</div>
+                        <div style={{ color: C.textMuted, fontSize: 11, marginTop: 4 }}>{s.desc}</div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Data */}
+                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                    <div style={{ flex: 1, height: 1, background: C.border }} />
+                    <span style={{ color: C.textDim, fontSize: 10, fontWeight: 700 }}>DATA</span>
+                    <div style={{ flex: 1, height: 1, background: C.border }} />
+                  </div>
+
+                  <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+                    {[
+                      { name: "PostgreSQL", desc: "All transactional data", icon: "🗄️", color: C.accent },
+                      { name: "S3", desc: "Documents & images", icon: "📦", color: C.green },
+                      { name: "SQS", desc: "Async event queue", icon: "📬", color: C.amber },
+                    ].map((d) => (
+                      <div key={d.name} style={{ background: d.color + "12", border: `1px solid ${d.color}30`, borderRadius: 8, padding: "10px 16px", flex: 1, minWidth: 140, textAlign: "center" }}>
+                        <span style={{ fontSize: 20 }}>{d.icon}</span>
+                        <div style={{ color: d.color, fontWeight: 700, fontSize: 12, marginTop: 4 }}>{d.name}</div>
+                        <div style={{ color: C.textMuted, fontSize: 10, marginTop: 2 }}>{d.desc}</div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* External */}
+                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                    <div style={{ flex: 1, height: 1, background: C.border }} />
+                    <span style={{ color: C.textDim, fontSize: 10, fontWeight: 700 }}>EXTERNAL DATA SOURCES</span>
+                    <div style={{ flex: 1, height: 1, background: C.border }} />
+                  </div>
+
+                  <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+                    {[
+                      { name: "Tank Gauges", desc: "Modbus/REST polling", icon: "📡" },
+                      { name: "Document Upload", desc: "S3 drop / email / manual", icon: "📄" },
+                      { name: "SCT ERP", desc: "Scheduled API sync", icon: "🏢" },
+                      { name: "Pricing Feeds", desc: "ICIS/OPIS daily pull", icon: "💲" },
+                      { name: "Customer ERP", desc: "PO + contract sync", icon: "🧪" },
+                    ].map((s) => (
+                      <div key={s.name} style={{ background: C.surfaceAlt, borderRadius: 8, padding: "8px 14px", textAlign: "center", flex: 1, minWidth: 110 }}>
+                        <div style={{ fontSize: 16 }}>{s.icon}</div>
+                        <div style={{ color: C.text, fontSize: 11, fontWeight: 600, marginTop: 2 }}>{s.name}</div>
+                        <div style={{ color: C.textDim, fontSize: 10, marginTop: 2 }}>{s.desc}</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </Card>
+
+              {/* Design Principles */}
+              <h3 style={{ color: C.text, fontSize: 16, fontWeight: 700, marginBottom: 12 }}>Design Principles (v2)</h3>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 12 }}>
+                {[
+                  { title: "Build for SCT, not the world", detail: "Single database, single deployment, no tenant abstraction. Configuration is SCT-specific. If the product proves out, multi-tenancy is a future refactor — not a day-one requirement.", color: C.green },
+                  { title: "Fewer moving parts", detail: "No Airflow, no SageMaker, no OpenSearch. Cron jobs handle scheduling. Claude API handles document intelligence. PostgreSQL handles search. Keep the ops burden low.", color: C.accent },
+                  { title: "Rules first, AI second", detail: "The reconciliation engine is a configurable rules engine. AI is only used for document parsing and contract extraction — both via API calls, not trained models.", color: C.purple },
+                  { title: "Progressive complexity", detail: "Start with the simplest custody flows (terminalling/transloading). Add yield reconciliation, then inbound supplier validation, then anomaly detection as the platform matures.", color: C.amber },
+                ].map((d) => (
+                  <Card key={d.title} color={d.color}>
+                    <div style={{ color: d.color, fontWeight: 700, fontSize: 14, marginBottom: 6 }}>{d.title}</div>
+                    <div style={{ color: C.textMuted, fontSize: 12, lineHeight: 1.5 }}>{d.detail}</div>
+                  </Card>
+                ))}
+              </div>
+            </div>
+          );
+        }
+
+        // ─── TAB 2: Data Model ───
+        function DataModel() {
+          const entities = [
+            { name: "Customer", color: C.purple, fields: ["id", "company_name", "erp_ref", "contacts (JSONB)", "portal_users"], desc: "A chemical company that stores or processes material at SCT." },
+            { name: "Contract", color: C.purple, fields: ["id", "customer_id (FK)", "effective_date", "expiry_date", "pricing_model (JSONB)", "tolerances (JSONB)", "bill_of_materials (JSONB)", "source_doc_url"], desc: "Governs rates, tolerances, and yield expectations for a customer relationship." },
+            { name: "Material", color: C.green, fields: ["id", "name", "cas_number", "unit_of_measure", "spec_ranges (JSONB)"], desc: "Master list of every chemical tracked at SCT." },
+            { name: "Tank", color: C.green, fields: ["id", "facility", "tag", "material_id (FK)", "capacity", "gauge_endpoint"], desc: "Physical storage vessel with gauge connection info." },
+            { name: "CustodyEvent", color: C.amber, fields: ["id", "type (receipt | storage | batch | shipment | invoice)", "customer_id (FK)", "material_id (FK)", "timestamp", "data (JSONB)", "documents (text[])", "status"], desc: "Every handoff in the custody chain. The central table — all reconciliation flows from here." },
+            { name: "ReconciliationResult", color: C.red, fields: ["id", "event_id (FK)", "rule_name", "expected", "actual", "variance", "tolerance", "status (pass | flag | fail)", "resolved_by", "resolution_note"], desc: "One row per rule evaluation per event. The audit trail." },
+            { name: "User", color: C.accent, fields: ["id", "email", "name", "role (sct_ops | sct_finance | customer)", "customer_id (FK, nullable)", "password_hash"], desc: "Portal login. SCT staff see everything; customer users are scoped to their own data." },
+          ];
+
+          return (
+            <div>
+              <SectionTitle icon="🗂️">Simplified Data Model</SectionTitle>
+              <p style={{ color: C.textMuted, fontSize: 13, marginBottom: 8, lineHeight: 1.6 }}>
+                Seven tables. The <strong style={{ color: C.amber }}>CustodyEvent</strong> is the heart — a single
+                polymorphic table where the <code style={{ color: C.accentLight, fontSize: 12 }}>type</code> column
+                determines what's in the <code style={{ color: C.accentLight, fontSize: 12 }}>data</code> JSONB field.
+                This avoids the complexity of separate Receipt, Batch, Shipment, and Invoice tables from v1.
+              </p>
+              <p style={{ color: C.textMuted, fontSize: 13, marginBottom: 24, lineHeight: 1.6 }}>
+                No tenant table, no facility table (SCT has one facility to start), no separate LIMS integration entity.
+              </p>
+
+              {/* Visual relationship */}
+              <Card title="How it connects" color={C.cyan} style={{ marginBottom: 20 }}>
+                <div style={{ fontFamily: "monospace", fontSize: 12, color: C.textMuted, lineHeight: 2 }}>
+                  <span style={{ color: C.purple }}>Customer</span> → <span style={{ color: C.purple }}>Contract</span> → <span style={{ color: C.green }}>Material</span> (via BoM)<br/>
+                  <span style={{ color: C.purple }}>Customer</span> → <span style={{ color: C.amber }}>CustodyEvent</span> → <span style={{ color: C.red }}>ReconciliationResult</span><br/>
+                  <span style={{ color: C.green }}>Tank</span> → <span style={{ color: C.green }}>Material</span> (current contents)<br/>
+                  <span style={{ color: C.accent }}>User</span> → <span style={{ color: C.purple }}>Customer</span> (for portal scoping)
+                </div>
+              </Card>
+
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: 14 }}>
+                {entities.map((e) => (
+                  <Card key={e.name} color={e.color}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+                      <span style={{ color: e.color, fontWeight: 800, fontSize: 14, fontFamily: "monospace" }}>{e.name}</span>
+                      <Badge color={e.color}>table</Badge>
+                    </div>
+                    <div style={{ color: C.textMuted, fontSize: 11, marginBottom: 10, lineHeight: 1.5 }}>{e.desc}</div>
+                    <div style={{ background: C.bg, borderRadius: 6, padding: 10 }}>
+                      {e.fields.map((f) => (
+                        <div key={f} style={{ fontFamily: "monospace", fontSize: 11, color: f.includes("FK") || f === "id" ? C.accentLight : C.textMuted, padding: "2px 0" }}>{f}</div>
+                      ))}
+                    </div>
+                  </Card>
+                ))}
+              </div>
+            </div>
+          );
+        }
+
+        // ─── TAB 3: Custody Chain ───
+        function CustodyChain() {
+          const stages = [
+            {
+              name: "CONTRACT",
+              color: C.purple,
+              what: "Customer contract is loaded into the system",
+              data_in: "PDF upload or manual entry",
+              ai: "Claude API extracts pricing terms, tolerances, BoM from contract PDF",
+              rules: "None — this is configuration, not reconciliation",
+              output: "Contract record with structured pricing model and tolerance config",
+            },
+            {
+              name: "RECEIPT",
+              color: C.green,
+              what: "Raw material arrives at SCT by railcar or truck",
+              data_in: "Weight cert (PDF via upload/email) + tank gauge reading (Modbus/REST poll)",
+              ai: "Claude API extracts weight, material, carrier, date from weight cert PDF",
+              rules: "Compare weight cert qty vs. tank gauge qty within configured tolerance",
+              output: "CustodyEvent (type=receipt) + ReconciliationResult (pass/flag/fail)",
+            },
+            {
+              name: "STORAGE",
+              color: C.cyan,
+              what: "Material sits in SCT's tanks; customer wants to know live balance",
+              data_in: "Tank gauge readings on a polling schedule (every 30 seconds to 5 minutes)",
+              ai: "None — straight measurement",
+              rules: "Track running balance per customer per material. Flag unexpected drops.",
+              output: "CustodyEvent (type=storage) — periodic snapshots. Dashboard shows live balances.",
+            },
+            {
+              name: "BATCH / YIELD",
+              color: C.accent,
+              what: "SCT processes material; output should match contracted bill of materials",
+              data_in: "Batch record from LIMS or manual entry (input qty, output qty, conditions)",
+              ai: "None at launch. Future: drift detection across batch history.",
+              rules: "Actual yield vs. contracted BoM expected yield within tolerance. Flag variance.",
+              output: "CustodyEvent (type=batch) + ReconciliationResult with yield variance %",
+            },
+            {
+              name: "SHIPMENT",
+              color: C.amber,
+              what: "Finished product shipped to customer's destination",
+              data_in: "BOL (PDF upload) + outbound scale reading",
+              ai: "Claude API extracts shipped qty, carrier, destination from BOL",
+              rules: "Shipped qty vs. customer order qty. Running custody balance adjustment.",
+              output: "CustodyEvent (type=shipment) + updated custody balance",
+            },
+            {
+              name: "INVOICE",
+              color: C.red,
+              what: "SCT invoices the customer for toll processing services",
+              data_in: "Invoice generated by SCT's system or manually entered",
+              ai: "None — invoice data is structured",
+              rules: "Invoiced rate vs. contract rate. Invoiced volume vs. sum of batch/shipment records. Index price check for index-linked contracts. Duplicate detection.",
+              output: "CustodyEvent (type=invoice) + ReconciliationResults. Flagged invoices go to review queue.",
+            },
+          ];
+
+          return (
+            <div>
+              <SectionTitle icon="🔗">The Custody Chain — Step by Step</SectionTitle>
+              <p style={{ color: C.textMuted, fontSize: 13, marginBottom: 24, lineHeight: 1.6 }}>
+                This is the core of the platform. Every material flow through SCT passes through these six stages.
+                At each stage, data enters the system, rules evaluate it against the contract, and variances are surfaced.
+              </p>
+
+              <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+                {stages.map((s, i) => (
+                  <div key={s.name}>
+                    <Card color={s.color}>
+                      <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 12 }}>
+                        <div style={{ background: s.color + "25", color: s.color, width: 36, height: 36, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 800, fontSize: 16, flexShrink: 0 }}>
+                          {i + 1}
+                        </div>
+                        <div>
+                          <div style={{ color: s.color, fontWeight: 800, fontSize: 16 }}>{s.name}</div>
+                          <div style={{ color: C.text, fontSize: 13, marginTop: 2 }}>{s.what}</div>
+                        </div>
+                      </div>
+                      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 10 }}>
+                        {[
+                          { label: "Data In", value: s.data_in, color: C.green },
+                          { label: "AI Used", value: s.ai, color: C.purple },
+                          { label: "Rules Applied", value: s.rules, color: C.accent },
+                          { label: "Output", value: s.output, color: C.amber },
+                        ].map((f) => (
+                          <div key={f.label} style={{ background: C.bg, borderRadius: 6, padding: 10 }}>
+                            <div style={{ color: f.color, fontSize: 10, fontWeight: 700, textTransform: "uppercase", marginBottom: 4 }}>{f.label}</div>
+                            <div style={{ color: C.textMuted, fontSize: 11, lineHeight: 1.5 }}>{f.value}</div>
+                          </div>
+                        ))}
+                      </div>
+                    </Card>
+                    {i < stages.length - 1 && (
+                      <div style={{ display: "flex", justifyContent: "center", padding: "4px 0" }}>
+                        <div style={{ color: C.textDim, fontSize: 18 }}>↓</div>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          );
+        }
+
+        // ─── TAB 4: Reconciliation Rules ───
+        function Reconciliation() {
+          const rules = [
+            { name: "Receipt Variance", trigger: "receipt", compares: "Weight cert vs. tank gauge", tolerance: "±0.5%", action: "Auto-approve or flag for ops", color: C.green, priority: "P1 — Pilot" },
+            { name: "Invoice Rate Match", trigger: "invoice", compares: "Invoiced rate vs. contract rate", tolerance: "Exact", action: "Block invoice, alert finance", color: C.red, priority: "P1 — Pilot" },
+            { name: "Invoice Volume Match", trigger: "invoice", compares: "Invoiced qty vs. batch/shipment totals", tolerance: "±0.25%", action: "Flag for AP review", color: C.red, priority: "P1 — Pilot" },
+            { name: "Duplicate Invoice", trigger: "invoice", compares: "Invoice ref + vendor + amount vs. history", tolerance: "Exact match", action: "Block and alert", color: C.pink, priority: "P1 — Pilot" },
+            { name: "Completeness Check", trigger: "any event", compares: "Required docs vs. received", tolerance: "Binary", action: "Hold event until docs attached", color: C.cyan, priority: "P1 — Pilot" },
+            { name: "Yield Variance", trigger: "batch", compares: "Actual output vs. BoM expected yield", tolerance: "±2%", action: "Flag; show variance breakdown", color: C.accent, priority: "P2 — Post-pilot" },
+            { name: "Index Price Check", trigger: "invoice (index-priced)", compares: "Invoiced price vs. published index on delivery date", tolerance: "Exact after formula", action: "Compute should-cost delta", color: C.amber, priority: "P2 — Post-pilot" },
+            { name: "Concentration Validation", trigger: "receipt (with CoA)", compares: "Delivered conc. vs. contract spec", tolerance: "Per-contract", action: "Flag shortfall, compute value gap", color: C.purple, priority: "P2 — Post-pilot" },
+          ];
+
+          return (
+            <div>
+              <SectionTitle icon="⚖️">Reconciliation Rules</SectionTitle>
+              <p style={{ color: C.textMuted, fontSize: 13, marginBottom: 16, lineHeight: 1.6 }}>
+                Rules are <strong style={{ color: C.text }}>configurable per contract</strong> — tolerances, which rules
+                apply, and what actions to take are set during customer onboarding. The engine is simple:
+                when a CustodyEvent is created, all applicable rules run and write their results.
+              </p>
+
+              {/* Simple flow */}
+              <Card color={C.accent} style={{ marginBottom: 24 }}>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, flexWrap: "wrap" }}>
+                  {[
+                    { label: "Event Created", color: C.green },
+                    { label: "Find Contract", color: C.accent },
+                    { label: "Run Rules", color: C.purple },
+                    { label: "Write Results", color: C.amber },
+                    { label: "Notify if Flagged", color: C.red },
+                  ].map((s, i) => (
+                    <div key={s.label} style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                      <div style={{ background: s.color + "18", border: `1px solid ${s.color}40`, borderRadius: 8, padding: "8px 14px" }}>
+                        <div style={{ color: s.color, fontSize: 12, fontWeight: 700 }}>{s.label}</div>
+                      </div>
+                      {i < 4 && <span style={{ color: C.textDim }}>→</span>}
+                    </div>
+                  ))}
+                </div>
+              </Card>
+
+              {/* Rule list */}
+              <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                {rules.map((r) => (
+                  <div key={r.name} style={{
+                    background: C.surface, border: `1px solid ${C.border}`, borderLeft: `4px solid ${r.color}`,
+                    borderRadius: 8, padding: 14, display: "grid",
+                    gridTemplateColumns: "180px 1fr 100px 1fr 120px", gap: 12, alignItems: "center",
+                  }}>
+                    <div>
+                      <div style={{ color: r.color, fontWeight: 700, fontSize: 13 }}>{r.name}</div>
+                      <div style={{ color: C.textDim, fontSize: 10, marginTop: 2 }}>on: {r.trigger}</div>
+                    </div>
+                    <div style={{ color: C.textMuted, fontSize: 11 }}>{r.compares}</div>
+                    <div style={{ color: C.textMuted, fontSize: 11, textAlign: "center" }}><Badge color={C.textDim}>{r.tolerance}</Badge></div>
+                    <div style={{ color: C.textMuted, fontSize: 11 }}>{r.action}</div>
+                    <Badge color={r.priority.includes("P1") ? C.green : C.amber}>{r.priority}</Badge>
+                  </div>
+                ))}
+              </div>
+
+              {/* Statuses */}
+              <h3 style={{ color: C.text, fontSize: 16, fontWeight: 700, marginTop: 24, marginBottom: 12 }}>Outcome Statuses</h3>
+              <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
+                {[
+                  { status: "PASS", desc: "Within tolerance — auto-approved, no action needed", color: C.green },
+                  { status: "FLAG", desc: "Above tolerance — shows in review queue for human decision", color: C.amber },
+                  { status: "FAIL", desc: "Critical mismatch — blocks invoice approval", color: C.red },
+                  { status: "PENDING", desc: "Missing required documents — event on hold", color: C.textDim },
+                ].map((s) => (
+                  <div key={s.status} style={{ background: s.color + "15", border: `1px solid ${s.color}40`, borderRadius: 8, padding: "10px 18px", flex: 1, minWidth: 160 }}>
+                    <div style={{ color: s.color, fontWeight: 800, fontSize: 14 }}>{s.status}</div>
+                    <div style={{ color: C.textMuted, fontSize: 11, marginTop: 4 }}>{s.desc}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          );
+        }
+
+        // ─── TAB 5: Infrastructure ───
+        function Infrastructure() {
+          return (
+            <div>
+              <SectionTitle icon="☁️">Infrastructure & Deployment</SectionTitle>
+              <p style={{ color: C.textMuted, fontSize: 13, marginBottom: 24, lineHeight: 1.6 }}>
+                Keep it simple. A containerized Python API, a React frontend, a PostgreSQL database, an S3 bucket,
+                and an SQS queue. That's the whole platform. No Kubernetes, no microservice mesh, no ML training
+                infrastructure.
+              </p>
+
+              <Card title="AWS Services — The Short List" color={C.accent} style={{ marginBottom: 24 }}>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 12 }}>
+                  {[
+                    { svc: "ECS Fargate", role: "Runs the API (FastAPI) and React frontend as containers", icon: "🐳", color: C.accent, why: "No servers to manage, auto-scaling built in" },
+                    { svc: "RDS PostgreSQL", role: "Single database — all tables, all data", icon: "🗄️", color: C.green, why: "Multi-AZ for reliability, automated backups" },
+                    { svc: "S3", role: "Document storage — weight certs, CoAs, BOLs, invoices", icon: "📦", color: C.amber, why: "Cheap, durable, encrypted at rest" },
+                    { svc: "SQS", role: "Async queue — decouples ingestion from reconciliation", icon: "📬", color: C.purple, why: "Events don't block; dead-letter queue catches failures" },
+                    { svc: "CloudFront + ALB", role: "CDN for frontend, load balancer for API", icon: "🌐", color: C.cyan, why: "Fast portal load times, SSL termination" },
+                  ].map((s) => (
+                    <div key={s.svc} style={{ background: s.color + "12", border: `1px solid ${s.color}30`, borderRadius: 8, padding: 14 }}>
+                      <div style={{ fontSize: 20 }}>{s.icon}</div>
+                      <div style={{ color: s.color, fontWeight: 700, fontSize: 13, marginTop: 6 }}>{s.svc}</div>
+                      <div style={{ color: C.textMuted, fontSize: 11, marginTop: 4, lineHeight: 1.5 }}>{s.role}</div>
+                      <div style={{ color: C.textDim, fontSize: 10, marginTop: 6, fontStyle: "italic" }}>{s.why}</div>
+                    </div>
+                  ))}
+                </div>
+              </Card>
+
+              {/* External Services */}
+              <h3 style={{ color: C.text, fontSize: 16, fontWeight: 700, marginBottom: 12 }}>External Services (API-based, no infrastructure to manage)</h3>
+              <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginBottom: 24 }}>
+                {[
+                  { name: "Claude API", role: "Document parsing + contract extraction", color: C.purple },
+                  { name: "AWS SES", role: "Email notifications and alerts", color: C.pink },
+                  { name: "Auth0 / Cognito", role: "User authentication + SSO", color: C.accent },
+                  { name: "ICIS / OPIS API", role: "Daily pricing index feeds", color: C.amber },
+                ].map((s) => (
+                  <div key={s.name} style={{ background: C.surfaceAlt, borderRadius: 8, padding: "10px 16px", flex: 1, minWidth: 160 }}>
+                    <div style={{ color: s.color, fontWeight: 700, fontSize: 12 }}>{s.name}</div>
+                    <div style={{ color: C.textMuted, fontSize: 11, marginTop: 4 }}>{s.role}</div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Security */}
+              <h3 style={{ color: C.text, fontSize: 16, fontWeight: 700, marginBottom: 12 }}>Security (Simplified)</h3>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))", gap: 12, marginBottom: 24 }}>
+                {[
+                  { area: "Access Control", detail: "Three roles: SCT Ops (full access), SCT Finance (invoices + reconciliation), Customer (own data only). Enforced at the API layer with row-level filtering.", color: C.green },
+                  { area: "Data Protection", detail: "TLS 1.3 in transit, AES-256 at rest (RDS + S3 default encryption). No per-tenant key management needed — single tenant.", color: C.accent },
+                  { area: "Authentication", detail: "SSO for SCT staff (existing identity provider). Email + password for customer portal users. MFA optional (recommended).", color: C.purple },
+                  { area: "Audit Trail", detail: "All data changes logged in a separate audit table. Who changed what, when. Immutable — append only. Queryable via the portal.", color: C.amber },
+                ].map((s) => (
+                  <Card key={s.area} color={s.color}>
+                    <div style={{ color: s.color, fontWeight: 700, fontSize: 14, marginBottom: 6 }}>{s.area}</div>
+                    <div style={{ color: C.textMuted, fontSize: 12, lineHeight: 1.5 }}>{s.detail}</div>
+                  </Card>
+                ))}
+              </div>
+
+              {/* Deployment */}
+              <h3 style={{ color: C.text, fontSize: 16, fontWeight: 700, marginBottom: 12 }}>Deployment</h3>
+              <Card color={C.cyan}>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 12 }}>
+                  {[
+                    { item: "CI/CD", detail: "GitHub Actions → build container → deploy to ECS", color: C.green },
+                    { item: "Environments", detail: "Two: staging + production. No dev environment needed at pilot scale.", color: C.accent },
+                    { item: "Monitoring", detail: "CloudWatch for logs and alarms. PagerDuty for on-call (if warranted).", color: C.amber },
+                    { item: "Backups", detail: "RDS automated daily backups with 14-day retention. S3 versioning on document bucket.", color: C.red },
+                  ].map((d) => (
+                    <div key={d.item} style={{ background: C.bg, borderRadius: 6, padding: 12 }}>
+                      <div style={{ color: d.color, fontWeight: 700, fontSize: 12, marginBottom: 4 }}>{d.item}</div>
+                      <div style={{ color: C.textMuted, fontSize: 11, lineHeight: 1.4 }}>{d.detail}</div>
+                    </div>
+                  ))}
+                </div>
+              </Card>
+            </div>
+          );
+        }
+
+        // ─── TAB 6: Phased Rollout ───
+        function Phases() {
+          const phases = [
+            {
+              name: "Phase 1 — Pilot",
+              timeline: "Weeks 1–12",
+              color: C.green,
+              scope: "Terminalling & transloading for one customer relationship",
+              delivers: [
+                "Tank gauge integration (live balances for one facility)",
+                "Document upload + AI extraction (weight certs, BOLs)",
+                "Receipt variance reconciliation (weight cert vs. gauge)",
+                "Invoice validation (rate + volume vs. contract)",
+                "Duplicate invoice detection",
+                "Basic customer portal (live balances, receipt history, invoice status)",
+                "Email alerts for flagged variances",
+              ],
+              notIncluded: ["Yield/batch reconciliation", "Index pricing", "CoA/concentration validation", "Anomaly detection"],
+              success: "One customer relationship reconciled end-to-end. Invoice approval time measurably reduced.",
+            },
+            {
+              name: "Phase 2 — Core Platform",
+              timeline: "Weeks 13–24",
+              color: C.accent,
+              scope: "Full custody chain including batch processing and yield",
+              delivers: [
+                "Batch record ingestion (LIMS integration or manual entry)",
+                "Yield reconciliation against contracted BoM",
+                "Index pricing feed integration (ICIS/OPIS)",
+                "Index-linked invoice validation",
+                "CoA ingestion + concentration validation",
+                "Contract NLP extraction (Claude API) for new contract onboarding",
+                "Expanded portal: batch history, yield dashboards, contract viewer",
+              ],
+              notIncluded: ["Inbound supplier validation", "Anomaly detection", "Multi-facility"],
+              success: "Full custody chain instrumented for 2–3 customer relationships. Yield variance visible in real time.",
+            },
+            {
+              name: "Phase 3 — Expansion",
+              timeline: "Weeks 25–36",
+              color: C.purple,
+              scope: "Inbound supplier validation + advanced analytics",
+              delivers: [
+                "Inbound supplier invoice reconciliation (SCT as buyer)",
+                "Supplier delivery ticket vs. tank gauge comparison",
+                "Concentration shortfall value-gap calculation",
+                "Historical anomaly detection (statistical drift analysis)",
+                "Dispute resolution workflow (escalation, tracking, audit export)",
+                "Management dashboards (variance trends, savings captured, KPIs)",
+              ],
+              notIncluded: ["Multi-tenancy", "Third-party toll manufacturer onboarding"],
+              success: "SCT capturing value on both sides — toll customer reconciliation and inbound supplier validation.",
+            },
+          ];
+
+          return (
+            <div>
+              <SectionTitle icon="📅">Phased Rollout</SectionTitle>
+              <p style={{ color: C.textMuted, fontSize: 13, marginBottom: 24, lineHeight: 1.6 }}>
+                Start with the <strong style={{ color: C.text }}>simplest custody flows</strong> (no yield complexity),
+                prove the concept with one real customer relationship, then progressively add complexity.
+                Each phase has a clear success criterion before the next begins.
+              </p>
+
+              <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+                {phases.map((p) => (
+                  <Card key={p.name} color={p.color}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
+                      <div>
+                        <div style={{ color: p.color, fontWeight: 800, fontSize: 18 }}>{p.name}</div>
+                        <div style={{ color: C.textMuted, fontSize: 12, marginTop: 2 }}>{p.scope}</div>
+                      </div>
+                      <Badge color={p.color}>{p.timeline}</Badge>
+                    </div>
+
+                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 12 }}>
+                      <div>
+                        <div style={{ color: C.green, fontSize: 11, fontWeight: 700, marginBottom: 6 }}>DELIVERS</div>
+                        {p.delivers.map((d) => (
+                          <div key={d} style={{ color: C.textMuted, fontSize: 11, padding: "3px 0", display: "flex", gap: 6 }}>
+                            <span style={{ color: C.green }}>✓</span> {d}
+                          </div>
+                        ))}
+                      </div>
+                      <div>
+                        <div style={{ color: C.red, fontSize: 11, fontWeight: 700, marginBottom: 6 }}>NOT INCLUDED</div>
+                        {p.notIncluded.map((d) => (
+                          <div key={d} style={{ color: C.textDim, fontSize: 11, padding: "3px 0", display: "flex", gap: 6 }}>
+                            <span style={{ color: C.red }}>✗</span> {d}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div style={{ background: p.color + "12", border: `1px solid ${p.color}30`, borderRadius: 6, padding: 10 }}>
+                      <div style={{ color: p.color, fontSize: 10, fontWeight: 700, textTransform: "uppercase", marginBottom: 4 }}>Success Criterion</div>
+                      <div style={{ color: C.text, fontSize: 12 }}>{p.success}</div>
+                    </div>
+                  </Card>
+                ))}
+              </div>
+            </div>
+          );
+        }
+
+        // ─── Main App ───
+        const tabs = [
+          { id: "arch", label: "Architecture", icon: "🏗️", component: Architecture },
+          { id: "data", label: "Data Model", icon: "🗂️", component: DataModel },
+          { id: "chain", label: "Custody Chain", icon: "🔗", component: CustodyChain },
+          { id: "recon", label: "Reconciliation", icon: "⚖️", component: Reconciliation },
+          { id: "infra", label: "Infrastructure", icon: "☁️", component: Infrastructure },
+          { id: "phases", label: "Phased Rollout", icon: "📅", component: Phases },
+        ];
+
+        function App() {
+          const [activeTab, setActiveTab] = useState("arch");
+          const Active = tabs.find((t) => t.id === activeTab)?.component || Architecture;
+
+          return (
+            <div style={{ background: C.bg, minHeight: "100vh", color: C.text, fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
+              <div style={{ background: C.surface, borderBottom: `1px solid ${C.border}`, padding: "16px 24px" }}>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 12 }}>
+                  <div>
+                    <h1 style={{ margin: 0, fontSize: 20, fontWeight: 800 }}>Customer Material Custody Platform</h1>
+                    <div style={{ color: C.textMuted, fontSize: 12, marginTop: 4 }}>High-Level Design · v2 Simplified · Single-Tenant · SCT</div>
+                  </div>
+                  <div style={{ display: "flex", gap: 8 }}>
+                    <Badge color={C.green}>v2 — SIMPLIFIED</Badge>
+                    <Badge color={C.amber}>SINGLE TENANT</Badge>
+                  </div>
+                </div>
+              </div>
+
+              <div style={{ background: C.surface, borderBottom: `1px solid ${C.border}`, padding: "0 24px", display: "flex", gap: 0, overflowX: "auto" }}>
+                {tabs.map((t) => (
+                  <button key={t.id} onClick={() => setActiveTab(t.id)} style={{
+                    background: "none", border: "none",
+                    borderBottom: activeTab === t.id ? `2px solid ${C.accent}` : "2px solid transparent",
+                    color: activeTab === t.id ? C.text : C.textDim,
+                    padding: "12px 16px", fontSize: 13, fontWeight: activeTab === t.id ? 700 : 500,
+                    cursor: "pointer", whiteSpace: "nowrap",
+                  }}>
+                    {t.icon} {t.label}
+                  </button>
+                ))}
+              </div>
+
+              <div style={{ padding: 24, maxWidth: 1200, margin: "0 auto" }}>
+                <Active />
+              </div>
+            </div>
+          );
+        }
+
+        // Render the App
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
